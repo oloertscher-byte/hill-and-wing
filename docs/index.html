@@ -42,15 +42,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .five.withsk{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}
 .five button[data-cyc]{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:17px;font-weight:800;padding:0}
 .five button[data-cyc] small{font-size:13px;font-weight:600;opacity:.8}
-.sk{justify-self:center;position:relative;width:44px;height:44px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;color:#5b4026;border:3px solid #2a170b;
-  background:radial-gradient(circle at 50% 50%,#f4e6c4 0 58%,transparent 60%),conic-gradient(#ffd02e var(--p),#8a7458 0);box-shadow:0 3px 0 #00000055}
-.sk svg{width:21px;height:21px;opacity:.45}
-.sk i{position:absolute;right:-7px;top:-7px;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:#3b2213;border-radius:9px;padding:1px 5px 0;line-height:16px}
-.sk.ready{background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd02e 70%);color:#3b2213;animation:glow 1.6s ease-in-out infinite}
-.sk.ready svg{opacity:1}
-.sk.aim{background:#fff;outline:3px solid #ffd02e}
-.sk.live{border-color:#ffc23a}
-@keyframes glow{50%{box-shadow:0 3px 0 #2a170b88,0 0 16px #ffd02e}}
+.five .sk{justify-self:center;position:relative;width:44px;height:44px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;color:#5b4026;border:2px solid #2a170b;
+  background:radial-gradient(circle at 50% 50%,#f4e6c4 0 54%,transparent 56%),conic-gradient(#d52b1e var(--p),#6f5d47 0);box-shadow:0 3px 0 #00000055}
+.five .sk svg{width:21px;height:21px;opacity:.45}
+.five .sk.ready{background:radial-gradient(circle at 50% 50%,#fffaf0 0 54%,transparent 56%),#36b24a;color:#3b2213;animation:glow 1.6s ease-in-out infinite}
+.five .sk.ready svg{opacity:1}
+.five .sk.aim{background:radial-gradient(circle at 50% 50%,#fff 0 54%,transparent 56%),#36b24a;outline:3px solid #36b24a}
+.five .sk.live{border-color:#36b24a}
+@keyframes glow{50%{box-shadow:0 3px 0 #2a170b88,0 0 14px #36b24a}}
 #soil{flex:none;height:206px;padding:10px 12px 10px;border-top:4px solid #4f7a22;background:radial-gradient(circle,#ffffff0d 0 1.5px,transparent 2.5px) 0 0/23px 19px,radial-gradient(circle,#0000001f 0 2px,transparent 3px) 11px 9px/31px 27px,linear-gradient(#4a2b18,#3b2213 70%);overflow:hidden}
 #home,#play,#story{height:100%;display:flex;flex-direction:column}
 #story{gap:8px}
@@ -670,11 +669,11 @@ const PICO={spray:'<path d="M8 9h7v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z M10 6h3v3h-
   rain:'<path d="M7 4c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6zM17 9c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6z" fill="currentColor"/>',
   honey:'<path d="M12 3c3.5 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6 6-11z" fill="currentColor"/>',
   scent:'<circle cx="6" cy="17" r="2" fill="currentColor"/><circle cx="11" cy="12" r="2" fill="currentColor"/><circle cx="16" cy="9" r="2" fill="currentColor"/><circle cx="20" cy="4.5" r="2" fill="currentColor"/>'};
-// the four skills sit in a row over the bottom of the garden; each fills up like a clock until it is ready
+// the four skills sit in a row over the bottom of the garden; a ring in the player's colour fills up; when it is full the ring turns green
 function skillBar(){if(mode!=='play'||!w.cd[1])return'';
   const act=P=>P==='rain'?(w.rains.filter(r=>r.o===1).at(-1)?.until??0):P==='scent'?(w.scent[1]||0):P==='honey'?Math.max(0,...w.ns.map(n=>n.o===1?n.honey||0:0)):0;
   return POW.map(P=>{const left=w.cd[1][P]-w.t,on=left<=0,a=act(P)-w.t,pc=on?100:Math.round(100-left/CHARGE[P]*100);
-    return `<button data-k="${P}" class="sk${on?' ready':''}${aim===P?' aim':''}${a>0?' live':''}" style="--p:${pc}%" aria-label="${tx('pn')[P]}${on?'':', '+Math.ceil(left)+' s'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PICO[P]}</svg>${on?'':`<i>${Math.ceil(left)}</i>`}</button>`}).join('')}
+    return `<button data-k="${P}" class="sk${on?' ready':''}${aim===P?' aim':''}${a>0?' live':''}" style="--p:${pc}%" aria-label="${tx('pn')[P]}${on?'':', '+Math.ceil(left)+' s'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PICO[P]}</svg></button>`}).join('')}
 function hud(){
   $('name').textContent=mode==='home'?tx('map'):mode==='story'?(st?fName(st.i):''):`${w.k+1}. ${ln(w.k)}`;$('pause').classList.toggle('hide',mode==='story');$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
   const s=[1,2,3,4].map(o=>w.ns.reduce((a,n)=>a+(n.o===o?tot(n):0),0)+w.us.filter(u=>u.o===o).length),sum=s.reduce((a,b)=>a+b,0)||1;html($('bar'),s.map((v,i)=>v?`<i style="width:${Math.round(v/sum*100)}%;flex:1 1 auto;background:${['#e8362a','#4d6bd0','#f2b90f','#a35de6'][i]}">${v/sum>.12?v:''}</i>`:'').join(''));
