@@ -19,8 +19,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - { kind: test, name: 'HW Test', suffix: '.test', ua: 'HWTest', tag: test-app, file: hill-and-wing-test.apk, title: 'Test app (everything open)' }
-          - { kind: play, name: 'HW Play', suffix: '.play', ua: 'HWPlay', tag: play-app, file: hill-and-wing-play.apk, title: 'Player app (like a new player)' }
+          - { kind: test, name: 'HW Test', suffix: '.test', ua: 'HWTest', q: '?test=1', icon: '#E8552A', tag: test-app, file: hill-and-wing-test.apk, title: 'Test app (everything open)' }
+          - { kind: play, name: 'HW Play', suffix: '.play', ua: 'HWPlay', q: '', icon: '#86B93C', tag: play-app, file: hill-and-wing-play.apk, title: 'Player app (like a new player)' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -31,10 +31,11 @@ jobs:
         run: npm ci
       - name: Turn the app into a live shell
         run: |
-          URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/${{ matrix.q }}"
           jq --arg u "$URL" --arg n "${{ matrix.name }}" --arg ua "${{ matrix.ua }}" '.appName=$n | .server={url:$u, cleartext:false} | .appendUserAgent=$ua' capacitor.config.json > c.json && mv c.json capacitor.config.json
           sed -i 's#<string name="app_name">Hill and Wing</string>#<string name="app_name">${{ matrix.name }}</string>#; s#<string name="title_activity_main">Hill and Wing</string>#<string name="title_activity_main">${{ matrix.name }}</string>#' android/app/src/main/res/values/strings.xml
           sed -i 's#    buildTypes {#    buildTypes {\n        debug { applicationIdSuffix "${{ matrix.suffix }}" }#' android/app/build.gradle
+          sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">${{ matrix.icon }}</color>#' android/app/src/main/res/values/ic_launcher_background.xml
           cat capacitor.config.json
       - name: Copy web files into the Android project
         run: npx cap sync android

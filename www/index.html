@@ -130,6 +130,7 @@ dialog .dk button{margin:0;display:flex;align-items:center;gap:6px;text-align:le
 .dk canvas{position:static;width:44px;height:38px;flex:none}
 .dk small{display:flex;align-items:center;font-size:12px;opacity:.8;margin-top:2px}
 .dk .on{outline:3px solid #ffd02e}
+#testb{position:fixed;top:calc(4px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:200;pointer-events:none;background:#e8552a;color:#fff;font-weight:800;font-size:11px;letter-spacing:2px;padding:1px 10px;border-radius:0 0 8px 8px;box-shadow:0 2px 4px #0006}
 #splash{position:fixed;left:0;top:0;width:100%;height:var(--vh,100%);z-index:100;touch-action:none;user-select:none;background:#7cc3e8;transition:opacity .45s}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
 #splash.out{opacity:0}
@@ -732,7 +733,8 @@ function makeSong(style, sr) {
 const fitVV=()=>{const v=window.visualViewport,h=Math.round(v?v.height:innerHeight);if(h>200)document.documentElement.style.setProperty('--vh',h+'px')};fitVV();addEventListener('resize',fitVV);window.visualViewport?.addEventListener('resize',fitVV);
 // TEST: all gardens and story chapters open. Set to false before the Google Play release
 // Test mode opens everything: the test app adds 'HWTest' to its user agent; in a browser add ?test=1 to the address. Players get the normal locked game.
-const TEST=/HWTest/.test(navigator.userAgent)||/[?&]test=1/.test(location.search),OPEN_ALL=TEST,OPEN_CAMPS=TEST;   // OPEN_CAMPS: Tamo and Luma open for testing (levels inside stay in order). Set false before release!
+const TEST=/HWTest/.test(navigator.userAgent)||/[?&]test=1/.test(location.search),OPEN_ALL=TEST,OPEN_CAMPS=TEST;
+if(TEST){const t=document.createElement('div');t.id='testb';t.textContent='TEST';document.body.appendChild(t)}   // OPEN_CAMPS: Tamo and Luma open for testing (levels inside stay in order). Set false before release!
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),KEY='hill-and-wing';
 const COL=['#efe3cf','#d52b1e','#24346e','#ffc91f','#8b3fc9'],DARK=['#8a7a62','#7d0f08','#0e1738','#7a5800','#4a1476'];
 // RID: one-time progress reset (Oliver, 9.12.2026). Changing it wipes everyone's progress once; settings in KEEP stay.
