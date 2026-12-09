@@ -65,7 +65,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .five button.spr:disabled{background:#80614c;color:#f0dfd2}
 .five button{background:var(--soil2);color:#fff;padding:2px 0 0;min-height:40px}
 .five button.on{background:var(--leaf);color:var(--ink);font-weight:800}
-#ctx{margin-top:8px;flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;background:#2c180c;border-radius:14px;padding:8px 9px;box-shadow:inset 0 2px 5px #000a}
+#ctx{position:absolute;left:8px;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:6px;background:#2c180ce8;color:#fff;border-radius:14px;padding:8px 10px;box-shadow:0 4px 12px #0006;max-width:520px;margin:auto}
+#ctx:empty{display:none}
+#ctx{pointer-events:none}
+#ctx button{pointer-events:auto}
+#soil.slim{height:auto;padding:8px 12px}
 #ctx p{flex:none;margin:0;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .btns{display:flex;gap:5px;margin-top:auto}
 #ctx button{flex:1 1 0;height:50px;min-height:0;font-size:13px;line-height:1.1;padding:4px 2px 2px;overflow:hidden;hyphens:auto;overflow-wrap:anywhere}
@@ -81,7 +85,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .three .on{background:#fff;color:var(--ink)}
 #toast{position:fixed;left:50%;top:42%;max-width:80vw;text-align:center;transform:translateX(-50%);background:#2a170bee;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;z-index:50;pointer-events:none;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
+.two{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:6px;margin-top:auto}
+.two button.go{background:#ffd02e}
+.two button{font-size:14px;padding:2px 4px 0;line-height:1.1}
 .two button{background:#f1e4d8;color:var(--ink);font-weight:800;padding:2px 8px 0}
 .two+.three{margin-top:6px}
 svg.seed{width:18px;height:18px;vertical-align:-3px;margin-right:3px}
@@ -100,6 +106,11 @@ dialog .dk button{margin:0;display:flex;align-items:center;gap:6px;text-align:le
 .dk canvas{position:static;width:44px;height:38px;flex:none}
 .dk small{display:flex;align-items:center;font-size:12px;opacity:.8;margin-top:2px}
 .dk .on{outline:3px solid #ffd02e}
+#splash{position:fixed;inset:0;z-index:100;background:#7cc3e8;transition:opacity .45s}
+#splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#splash.out{opacity:0}
+ul.news{margin:4px 0 6px;padding-left:20px;line-height:1.35}
+ul.news li{margin:0 0 7px}
 dialog{border:0;border-radius:20px;background:#fff8ea;color:var(--ink);width:min(90vw,400px);max-height:90%;overflow:auto;padding:22px 20px 20px;box-shadow:0 8px 0 #2a170b55,0 24px 50px #000a}
 dialog[open]{animation:pop .22s ease-out}
 dialog h2:focus{outline:none}
@@ -120,9 +131,9 @@ dialog button.go{background:#ffd02e;font-weight:800;box-shadow:0 3px 0 #c79a00}
   #soil{height:104px;padding:7px 12px}
   #top{padding:5px 10px 6px}
   #top button{min-height:40px}
-  #play:not(.hide){flex-direction:row;gap:10px}
-  #play .five{width:min(46vw,400px);align-self:center}
-  #ctx{margin-top:0;flex:1 1 0;flex-direction:row;align-items:center;gap:8px;padding:6px 9px}
+  #soil.slim{height:auto;padding:6px 12px}
+  #play .five{width:min(60vw,460px);margin:auto}
+  #ctx{flex-direction:row;align-items:center;gap:8px;padding:6px 9px;top:auto;bottom:8px}
   #ctx p{flex:1 1 0;-webkit-line-clamp:3;font-size:13px}
   #ctx .btns{flex:0 1 auto;display:flex;gap:6px;flex-wrap:nowrap}
   #ctx button{flex:0 0 auto;width:86px;height:46px;hyphens:manual;overflow-wrap:normal}
@@ -141,10 +152,10 @@ dialog button.go{background:#ffd02e;font-weight:800;box-shadow:0 3px 0 #c79a00}
 </style>
 <main id="app">
 <div id="top"><div><div id="name"></div><div id="bar"></div></div><button id="fs" aria-label="Full screen" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="mus" aria-label="Music" aria-pressed="true"></button><button id="pause">Pause</button><button id="leave">Menu</button></div>
-<div id="wrap"><canvas id="cv" role="img" aria-label="Garden seen from above with ant nests"></canvas><canvas id="cv3" aria-hidden="true" style="display:none"></canvas></div>
+<div id="wrap"><canvas id="cv" role="img" aria-label="Garden seen from above with ant nests"></canvas><canvas id="cv3" aria-hidden="true" style="display:none"></canvas><div id="ctx" aria-live="polite"></div></div>
 <section id="soil">
 <div id="home"><h1>Hill and Wing</h1><div id="lv"></div><p class="tapmap" id="tapmap"></p><div class="two" id="meta"></div><div class="three" id="diff"></div></div>
-<div id="play" class="hide"><div class="five" id="orders"></div><div id="ctx"></div></div>
+<div id="play" class="hide"><div class="five" id="orders"></div></div>
 <div id="story" class="hide"><p id="cap"></p><div class="btns"><button id="snext"></button></div></div>
 </section></main>
 <dialog id="dlg"></dialog>
@@ -174,6 +185,31 @@ const LV=[
  {n:'Two rivals',tip:'The navy and yellow colonies fight each other too.',up:1,swap:1,nests:[[180,440,1,'hill',2,25],[70,400,0,'hill',1,8],[290,400,0,'wing',1,8],[180,320,0,'post',1,12],[60,270,0,'hill',1,10],[300,270,0,'hill',1,10],[180,215,0,'hill',2,16],[60,75,2,'hill',2,22],[300,75,3,'hill',2,22],[180,90,0,'leaf',1,16],[70,170,0,'hill',1,8],[290,170,0,'hill',1,8]]},
  {n:'Two streams',tip:'Two bridges, and wings for everything else.',up:1,swap:1,nests:[[65,445,1,'hill',2,22],[200,445,1,'wing',1,12],[310,395,0,'burrow',1,10],[60,335,0,'hill',1,8],[180,350,0,'leaf',1,14],[60,235,0,'post',1,12],[180,250,0,'wing',1,14],[300,255,0,'post',1,12],[300,160,0,'hill',1,8],[180,145,0,'leaf',1,14],[50,110,0,'hill',1,10],[160,55,2,'wing',1,12],[295,55,2,'hill',2,24]],water:[[[-20,290],[120,296],[240,305],[380,312]],26],water2:[[[-20,190],[120,196],[240,203],[380,210]],26],land:[[62,293,16,26],[298,206,16,26]]},
  {n:'The whole lawn',tip:'Three rival colonies. Hold a corner, then spread.',up:1,swap:1,nests:[[60,440,1,'hill',2,30],[300,440,2,'hill',2,16],[60,60,3,'hill',2,16],[300,60,4,'hill',2,16],[180,430,0,'burrow',1,8],[180,70,0,'hill',1,8],[55,320,0,'wing',1,8],[305,320,0,'wing',1,8],[55,180,0,'wing',1,8],[305,180,0,'wing',1,8],[180,250,0,'leaf',1,10],[125,340,0,'post',1,12],[235,160,0,'post',1,12]],pond:[[180,250,66,52]],land:[[180,250,32,26]]}];
+// Learning campaign: five short lessons. Each step shows a hint in the garden until its check is true
+const own=(w,f=()=>true)=>w.ns.filter(n=>n.o===1&&f(n)).length, used=(w,P)=>w.log.some(l=>l.o===1&&l.P===P);
+const TUT=[
+ {n:['Sending ants','Ameisen schicken'],nests:[[180,430,1,'hill',1,24],[90,320,0,'hill',1,4],[270,320,0,'hill',1,4],[180,90,2,'hill',1,6]],
+  steps:[['Drag from your red nest to an empty nest. Your ants walk over and take it.','Zieh von deinem roten Nest zu einem leeren Nest. Deine Ameisen laufen hin und erobern es.',w=>own(w)>=2],
+   ['Well done! Now take the other empty nest too.','Gut gemacht! Nimm jetzt auch das andere leere Nest.',w=>own(w)>=3],
+   ['The buttons at the bottom set how many ants a nest sends. Now take the blue nest.','Die Knöpfe unten bestimmen, wie viele Ameisen eines Nests losgehen. Erobere jetzt das blaue Nest.',w=>false]]},
+ {n:['Three kinds of ants','Drei Ameisenarten'],up:1,swap:1,nests:[[90,440,1,'hill',1,24],[270,440,1,'wing',2,16],[90,140,0,'hill',1,6],[270,150,0,'wing',1,6],[180,80,2,'hill',1,6]],water:[[[-20,280],[120,272],[240,288],[380,280]],40],
+  steps:[['Ground ants cannot cross the stream. Send flying ants from your wing nest (the one with wings) over the water.','Bodenameisen kommen nicht über den Bach. Schick Flugameisen aus deinem Flugnest (das mit den Flügeln) übers Wasser.',w=>own(w,n=>n.y<280)>=1],
+   ['Underground ants dig under everything. Tap your ant hill and turn it into a burrow.','Grabameisen graben unter allem durch. Tippe auf deinen Ameisenhügel und mach daraus einen Bau.',w=>own(w,n=>n.t==='burrow')>=1],
+   ['Now send your ants over and take every nest.','Schick jetzt deine Ameisen los und erobere alle Nester.',w=>false]]},
+ {n:['Bigger nests','Grössere Nester'],up:1,swap:1,nests:[[70,430,1,'hill',1,26],[290,430,1,'hill',1,8],[180,330,0,'hill',1,6],[70,220,0,'hill',2,12],[290,220,0,'hill',2,12],[180,80,2,'hill',2,18]],
+  steps:[['Tap your nest with many ants and upgrade it. Bigger nests make ants faster and hold more.','Tippe auf dein Nest mit vielen Ameisen und baue es aus. Grössere Nester machen schneller Ameisen und fassen mehr.',w=>own(w,n=>n.l>=2)>=1],
+   ['Tip: drag across several of your nests, then to a target. All of them send ants at once.','Tipp: Zieh über mehrere deiner Nester und dann zum Ziel. Alle schicken gleichzeitig Ameisen.',w=>own(w)>=4],
+   ['Take the blue colony\'s nest to win.','Erobere das Nest der blauen Kolonie, um zu gewinnen.',w=>false]]},
+ {n:['Thorns and leaves','Dornen und Blätter'],up:1,swap:1,nests:[[180,440,1,'hill',2,30],[70,330,0,'hill',1,5],[290,330,0,'leaf',1,10],[180,250,0,'post',1,10],[180,80,2,'hill',2,16]],
+  steps:[['A leaf garden makes all your ants 20% faster and stronger. Take the leaf garden.','Ein Blättergarten macht alle deine Ameisen 20 % schneller und stärker. Erobere den Blättergarten.',w=>own(w,n=>n.t==='leaf')>=1],
+   ['A thorn post spits at rival ants nearby. Send many ants at once to take it.','Ein Dornenposten spuckt auf fremde Ameisen in der Nähe. Schick viele Ameisen auf einmal, um ihn zu erobern.',w=>own(w,n=>n.t==='post')>=1],
+   ['Your thorn post now protects you. Take the blue nest.','Jetzt schützt dich dein Dornenposten. Erobere das blaue Nest.',w=>false]]},
+ {n:['Skills','Fähigkeiten'],up:1,swap:1,skills:1,quick:1,nests:[[90,440,1,'hill',2,26],[270,440,1,'wing',1,12],[180,330,0,'hill',1,6],[80,200,0,'hill',1,8],[280,200,0,'wing',1,8],[180,80,2,'wing',2,20]],
+  steps:[['Skills sit at the bottom. When a ring is green, drag the skill onto the garden. Try the scent trail: your ants run faster.','Die Fähigkeiten sind unten. Ist ein Ring grün, ziehst du die Fähigkeit aufs Spielfeld. Probier die Duftspur: Deine Ameisen laufen schneller.',w=>used(w,'scent')],
+   ['Honeydew: drag it onto one of your nests. That nest makes ants twice as fast for a while.','Honigtau: Zieh ihn auf eines deiner Nester. Das Nest macht eine Weile doppelt so schnell Ameisen.',w=>used(w,'honey')],
+   ['Rain makes rival flying ants land for a while. Drag the rain onto the garden when blue ants fly.','Regen zwingt fremde Flugameisen eine Weile zu landen. Zieh den Regen aufs Feld, wenn blaue Ameisen fliegen.',w=>used(w,'rain')],
+   ['Ant spray: drag it onto a group of rival ants. Careful, it hits your own ants too. An orange ring shows how long a skill still works.','Ameisenspray: Zieh es auf eine Gruppe fremder Ameisen. Vorsicht, es trifft auch deine eigenen. Ein oranger Ring zeigt, wie lange eine Fähigkeit noch wirkt.',w=>used(w,'spray')],
+   ['Now take every nest. The skills fill up again over time.','Erobere jetzt alle Nester. Die Fähigkeiten laden sich mit der Zeit wieder auf.',w=>false]]}];
 const inE=(x,y,e,p=0)=>((x-e[0])/(e[2]+p))**2+((y-e[1])/(e[3]+p))**2<1;
 const segD=(x,y,a,b)=>{const t=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2)));return Math.hypot(x-a[0]-t*(b[0]-a[0]),y-a[1]-t*(b[1]-a[1]))};
 function wet(L,x,y,p=0){
@@ -194,12 +230,12 @@ function findPath(L,grid,A,B){
   const out=[p[0]];let i=0;while(i<p.length-1){let j=p.length-1;while(j>i+1&&!free(p[i],p[j]))j--;out.push(p[j]);i=j}return out;
 }
 const len=p=>p.reduce((s,a,i)=>i?s+Math.hypot(a[0]-p[i-1][0],a[1]-p[i-1][1]):0,0);
-function world(k,diff='Normal',boost=null){
-  const L=LV[k],W=MW/CELL,H=MH/CELL,grid=new Uint8Array(W*H);
+function world(k,diff='Normal',boost=null,L0=null){
+  const L=L0||LV[k],W=MW/CELL,H=MH/CELL,grid=new Uint8Array(W*H);
   for(let i=0;i<W*H;i++)grid[i]=solid(L,(i%W+.5)*CELL,(Math.floor(i/W)+.5)*CELL)?1:0;
   const ns=L.nests.map((a,i)=>{const n={i,x:a[0],y:a[1],o:a[2],t:a[3],l:a[4],g:0,f:0,u:0,acc:0,cd:0,flash:0};n[TYPE[a[3]].k||'g']=a[5];return n});
   const walk=ns.map(()=>[]);ns.forEach((a,i)=>ns.forEach((b,j)=>{if(j>i){const p=findPath(L,grid,a,b);walk[i][j]=p;walk[j][i]=p&&[...p].reverse()}}));
-  const cd={};if(k>0)for(const o of [1,2,3,4]){cd[o]={};for(const q of POW)cd[o][q]=CHARGE[q]}
+  const cd={};if(L0?L.skills:k>0)for(const o of [1,2,3,4]){cd[o]={};for(const q of POW)cd[o][q]=L.quick?(o===1?2:CHARGE[q]*1.5):CHARGE[q]}
   return {k,L,ns,walk,us:[],shots:[],puffs:[],cd,rains:[],scent:{},log:[],t:0,diff,think:{},over:0,ai:[2,3,4],bo:boost};
 }
 const tot=n=>n.g+n.f+n.u, shown=x=>Math.ceil(x-1e-6);
@@ -468,11 +504,11 @@ function makeSong(style, sr) {
 const OPEN_ALL=true;
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),KEY='hill-and-wing';
 const COL=['#efe3cf','#d52b1e','#24346e','#ffc91f','#8b3fc9'],DARK=['#8a7a62','#7d0f08','#0e1738','#7a5800','#4a1476'];
-let P={won:0,diff:'Relaxed',music:true,lang:null,seen:false,stars:[],seeds:0,upg:{},own:[],deco:[]},w,mode='home',paused=false,share=.5,sel=-1,drag=null,ptr=null,bg=null,V={s:1,x:0,y:0,d:1},last=0,ui=0,clock=0;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d){P.won=Math.max(0,Math.min(LV.length,d.won|0));if(DIFF[d.diff])P.diff=d.diff;if(typeof d.music==='boolean')P.music=d.music;if(d.lang==='en'||d.lang==='de')P.lang=d.lang;if(d.seen===true)P.seen=true;if(Number.isFinite(d.seeds))P.seeds=Math.max(0,d.seeds|0);if(d.upg&&typeof d.upg==='object')for(const k of ['g','f','u','spd','make'])P.upg[k]=Math.max(0,Math.min(5,d.upg[k]|0));if(Array.isArray(d.own))P.own=d.own.filter(x=>typeof x==='string');if(Array.isArray(d.deco))P.deco=d.deco.slice(0,8).map(x=>typeof x==='string'?x:null);if(Array.isArray(d.stars))P.stars=d.stars.slice(0,LV.length).map(v=>Math.max(0,Math.min(3,v|0)))}}catch(e){}
+let P={won:0,diff:'Relaxed',music:true,lang:null,seen:false,stars:[],seeds:0,upg:{},own:[],deco:[],tut:0,ver:''},w,mode='home',paused=false,share=.5,sel=-1,drag=null,ptr=null,bg=null,V={s:1,x:0,y:0,d:1},last=0,ui=0,clock=0;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){P.won=Math.max(0,Math.min(LV.length,d.won|0));if(DIFF[d.diff])P.diff=d.diff;if(typeof d.music==='boolean')P.music=d.music;if(d.lang==='en'||d.lang==='de')P.lang=d.lang;if(d.seen===true)P.seen=true;if(typeof d.ver==='string')P.ver=d.ver;if(Number.isFinite(d.tut))P.tut=Math.max(0,Math.min(5,d.tut|0));if(Number.isFinite(d.seeds))P.seeds=Math.max(0,d.seeds|0);if(d.upg&&typeof d.upg==='object')for(const k of ['g','f','u','spd','make'])P.upg[k]=Math.max(0,Math.min(5,d.upg[k]|0));if(Array.isArray(d.own))P.own=d.own.filter(x=>typeof x==='string');if(Array.isArray(d.deco))P.deco=d.deco.slice(0,8).map(x=>typeof x==='string'?x:null);if(Array.isArray(d.stars))P.stars=d.stars.slice(0,LV.length).map(v=>Math.max(0,Math.min(3,v|0)))}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // ---------- languages: English and German, chosen on first start, changeable under Help ----------
-const TX={en:{seeds:'Seeds',stronger:'Upgrades',myHill:'My hill',upT:'Upgrades',upSub:'Every garden you play brings seeds. Upgrades last forever.',upN:{g:'Ground ants: strength',f:'Flying ants: strength',u:'Underground ants: strength',spd:'All ants: speed',make:'Brood: nests make ants faster'},maxed:'Full',hillT:'My hill',hillSub:'Tap a spot by your hill, then choose something for it.',buy:'Buy',place:'Place',clear:'Clear spot',close:'Close',gotSeeds:n=>`+${n} seeds`,first:' (first time: +10)',deco:{pebble:'Pebbles',daisy:'Daisy',mushroom:'Mushroom',clover:'Clover',acorn:'Acorn',fern:'Fern',snail:'Snail shell',lantern:'Firefly lantern'},sub:'Take every nest in the garden.',cols:'Ant colonies',help:'Help',menu:'Menu',pause:'Pause',resume:'Resume',paused:'Paused. You can still give orders.',up:'Upgrade',ants:' ants',top:'Top level',lvl:', level ',noWay:'Ground ants cannot get there. Change this nest into a wing nest or a burrow.',few:'Not enough ants to send.',garden:'Garden',pw:{spray:'Spray',rain:'Rain',honey:'Honey',scent:'Scent'},pn:{spray:'ant spray',rain:'rain',honey:'honeydew',scent:'scent trail'},
+const TX={en:{newsT:v=>`What's new in ${v}`,learn:'Learning campaign',lesson:'Lesson',tutSub:'Five short lessons that show you everything, step by step.',lessonDone:'Lesson done!',nextL:'Next lesson: ',toCamp:'On to the campaign',tutAll:'You know everything now. The garden map is the real campaign.',seeds:'Seeds',stronger:'Upgrades',myHill:'My hill',upT:'Upgrades',upSub:'Every garden you play brings seeds. Upgrades last forever.',upN:{g:'Ground ants: strength',f:'Flying ants: strength',u:'Underground ants: strength',spd:'All ants: speed',make:'Brood: nests make ants faster'},maxed:'Full',hillT:'My hill',hillSub:'Tap a spot by your hill, then choose something for it.',buy:'Buy',place:'Place',clear:'Clear spot',close:'Close',gotSeeds:n=>`+${n} seeds`,first:' (first time: +10)',deco:{pebble:'Pebbles',daisy:'Daisy',mushroom:'Mushroom',clover:'Clover',acorn:'Acorn',fern:'Fern',snail:'Snail shell',lantern:'Firefly lantern'},sub:'Take every nest in the garden.',cols:'Ant colonies',help:'Help',menu:'Menu',pause:'Pause',resume:'Resume',paused:'Paused. You can still give orders.',up:'Upgrade',ants:' ants',top:'Top level',lvl:', level ',noWay:'Ground ants cannot get there. Change this nest into a wing nest or a burrow.',few:'Not enough ants to send.',garden:'Garden',pw:{spray:'Spray',rain:'Rain',honey:'Honey',scent:'Scent'},pn:{spray:'ant spray',rain:'rain',honey:'honeydew',scent:'scent trail'},
   pd:{spray:'Tap the lawn: every ant above ground in the cloud falls, yours too.',rain:'Rival flying ants must land for 8 seconds.',honey:'Tap one of your nests: for 20 seconds it makes ants twice as fast and holds 50% more.',scent:'All your ants walk and fly 50% faster for 15 seconds.'},
   hint:{spray:'Drag the spray onto the lawn. Every ant above ground in the cloud falls, yours too.',honey:'Drag the honeydew onto one of your nests that makes ants.'},pick:'Choose your skill',starsHint:'Stars: Relaxed 1, Normal 2, Hard 3',readyIn:n=>`Ready in ${n} s.`,dragHint:'Drag a skill onto the garden and let go where it should work.',backExit:'Swipe back again to close the game.',send:'Send',sendShare:'Send share',tapMap:'Tap a garden on the map to play. Scrolls are story chapters.',map:'Garden map',story:'Story',skip:'Skip',nextS:'Next',playS:'Play',doneS:'Done',scenes:'scenes',lockS:n=>`Unlocks after garden ${n}`,newCh:'New chapter: ',pickSub:'You can use it once in this garden. Each rival colony has a skill too.',foeUse:n=>`A rival colony used ${n}.`,
   cost:'Buttons below cost ants.',music:'Music',lang:'Language: English',
@@ -480,7 +516,7 @@ const TX={en:{seeds:'Seeds',stronger:'Upgrades',myHill:'My hill',upT:'Upgrades',
   helpT:'<h2>How to play</h2><p>Drag from your red nest to another nest to send ants. Drag across several of your nests to send from all of them.</p><p><b>Ground ants</b> are strong, but they walk around water and stones.</p><p><b>Flying ants</b> are fast and cross everything. They fight at 70% strength.</p><p><b>Underground ants</b> are slow, but dig straight under everything. Thorn posts cannot hit them.</p><p>Ants you send to your own nest become the kind that nest makes.</p><p>Tap your own nest to upgrade it or change it. A leaf garden makes all your ants 20% faster and stronger. Pause whenever you like and give orders in peace.</p><p><b>Skills</b>: from garden 2 on, four skills sit in a row at the bottom of the garden: scent trail, honeydew, rain and ant spray. A ring fills up over time; when it turns green, drag the skill onto the garden and let go where it should work. An orange ring shows how long it still works. The stronger the skill, the longer it takes. Your rivals have them too.</p><p><b>Seeds</b>: every garden you play brings seeds, more for more stars. Spend them on lasting upgrades (Upgrades) or on decorations for your own hill (My hill).</p>',
   ok:'Got it',pausedBattle:'The battle is paused.',keep:'Keep playing',restart:'Start this garden again',how:'How to play',other:'Choose another garden',
   won:'The garden is yours',wonAll:'The whole lawn is yours',took:(n,t)=>`You took ${n} in ${t}.`,next:'Next garden: ',again:'Play again',choose:'Choose a garden',lost:'Your last nest fell',lostTip:'Take the weakest empty nests first, and upgrade at the back.',retry:'Try again'},
- de:{seeds:'Samen',stronger:'Stärker',myHill:'Mein Hügel',upT:'Stärker werden',upSub:'Jeder gespielte Garten bringt Samen. Verbesserungen bleiben für immer.',upN:{g:'Bodenameisen: Kraft',f:'Flugameisen: Kraft',u:'Grabameisen: Kraft',spd:'Alle Ameisen: Tempo',make:'Brut: Nester machen schneller Ameisen'},maxed:'Voll',hillT:'Mein Hügel',hillSub:'Tippe auf einen Platz bei deinem Hügel und wähle etwas dafür aus.',buy:'Kaufen',place:'Hinsetzen',clear:'Platz leeren',close:'Schliessen',gotSeeds:n=>`+${n} Samen`,first:' (erstes Mal: +10)',deco:{pebble:'Kiesel',daisy:'Gänseblümchen',mushroom:'Pilz',clover:'Kleeblatt',acorn:'Eichel',fern:'Farn',snail:'Schneckenhaus',lantern:'Glühwürmchen-Laterne'},sub:'Erobere jedes Nest im Garten.',cols:'Ameisenkolonien',help:'Hilfe',menu:'Menü',pause:'Pause',resume:'Weiter',paused:'Pausiert. Du kannst trotzdem Befehle geben.',up:'Ausbauen',ants:' Ameisen',top:'Höchste Stufe',lvl:', Stufe ',noWay:'Bodenameisen kommen da nicht hin. Mach aus diesem Nest ein Flugnest oder einen Bau.',few:'Nicht genug Ameisen zum Schicken.',garden:'Garten',pw:{spray:'Spray',rain:'Regen',honey:'Honig',scent:'Duft'},pn:{spray:'Ameisenspray',rain:'Regen',honey:'Honigtau',scent:'Duftspur'},
+ de:{newsT:v=>`Neu in Version ${v}`,learn:'Lernkampagne',lesson:'Lektion',tutSub:'Fünf kurze Lektionen, die dir alles Schritt für Schritt zeigen.',lessonDone:'Lektion geschafft!',nextL:'Nächste Lektion: ',toCamp:'Weiter zur Kampagne',tutAll:'Jetzt kennst du alles. Die Gartenkarte ist die richtige Kampagne.',seeds:'Samen',stronger:'Stärker',myHill:'Mein Hügel',upT:'Stärker werden',upSub:'Jeder gespielte Garten bringt Samen. Verbesserungen bleiben für immer.',upN:{g:'Bodenameisen: Kraft',f:'Flugameisen: Kraft',u:'Grabameisen: Kraft',spd:'Alle Ameisen: Tempo',make:'Brut: Nester machen schneller Ameisen'},maxed:'Voll',hillT:'Mein Hügel',hillSub:'Tippe auf einen Platz bei deinem Hügel und wähle etwas dafür aus.',buy:'Kaufen',place:'Hinsetzen',clear:'Platz leeren',close:'Schliessen',gotSeeds:n=>`+${n} Samen`,first:' (erstes Mal: +10)',deco:{pebble:'Kiesel',daisy:'Gänseblümchen',mushroom:'Pilz',clover:'Kleeblatt',acorn:'Eichel',fern:'Farn',snail:'Schneckenhaus',lantern:'Glühwürmchen-Laterne'},sub:'Erobere jedes Nest im Garten.',cols:'Ameisenkolonien',help:'Hilfe',menu:'Menü',pause:'Pause',resume:'Weiter',paused:'Pausiert. Du kannst trotzdem Befehle geben.',up:'Ausbauen',ants:' Ameisen',top:'Höchste Stufe',lvl:', Stufe ',noWay:'Bodenameisen kommen da nicht hin. Mach aus diesem Nest ein Flugnest oder einen Bau.',few:'Nicht genug Ameisen zum Schicken.',garden:'Garten',pw:{spray:'Spray',rain:'Regen',honey:'Honig',scent:'Duft'},pn:{spray:'Ameisenspray',rain:'Regen',honey:'Honigtau',scent:'Duftspur'},
   pd:{spray:'Tippe auf den Rasen: Alle Ameisen über der Erde in der Wolke fallen, auch deine.',rain:'Fremde Flugameisen müssen 8 Sekunden lang landen.',honey:'Tippe auf eines deiner Nester: 20 Sekunden lang macht es doppelt so schnell Ameisen und fasst 50 % mehr.',scent:'Alle deine Ameisen sind 15 Sekunden lang 50 % schneller.'},
   hint:{spray:'Zieh das Spray auf den Rasen. Alle Ameisen über der Erde in der Wolke fallen, auch deine.',honey:'Zieh den Honigtau auf eines deiner Nester, das Ameisen macht.'},pick:'Wähle deine Fähigkeit',starsHint:'Sterne: Entspannt 1, Normal 2, Schwer 3',readyIn:n=>`Bereit in ${n} s.`,dragHint:'Zieh eine Fähigkeit aufs Spielfeld und lass sie dort los, wo sie wirken soll.',backExit:'Nochmal zurück wischen, um das Spiel zu schliessen.',send:'Senden',sendShare:'Anteil senden',tapMap:'Tippe auf einen Garten auf der Karte. Schriftrollen sind Story-Kapitel.',map:'Gartenkarte',story:'Story',skip:'Überspringen',nextS:'Weiter',playS:'Spielen',doneS:'Fertig',scenes:'Szenen',lockS:n=>`Wird nach Garten ${n} freigeschaltet`,newCh:'Neues Kapitel: ',pickSub:'Du kannst sie in diesem Garten einmal einsetzen. Jede gegnerische Kolonie hat auch eine.',foeUse:n=>`Eine gegnerische Kolonie hat ${n} eingesetzt.`,
   cost:'Knöpfe unten kosten Ameisen.',music:'Musik',lang:'Sprache: Deutsch',
@@ -711,19 +747,20 @@ function skillBar(){if(mode!=='play'||!w.cd[1])return'';
   const act=P=>P==='rain'?(w.rains.filter(r=>r.o===1).at(-1)?.until??0):P==='scent'?(w.scent[1]||0):P==='honey'?Math.max(0,...w.ns.map(n=>n.o===1?n.honey||0:0)):0;
   return POW.map(P=>{const left=w.cd[1][P]-w.t,on=left<=0,a=act(P)-w.t,pc=on?100:Math.round(100-left/CHARGE[P]*100),dur={scent:SCENT,honey:HONEY,rain:RAIN}[P]||1,ap=a>0?Math.round(a/dur*100):0;
     return `<button data-k="${P}" class="sk${on?' ready':''}${aim===P?' aim':''}${a>0?' live':''}" style="--p:${pc}%;--a:${ap}%" aria-label="${tx('pn')[P]}${on?'':', '+Math.ceil(left)+' s'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PICO[P]}</svg></button>`}).join('')}
-function hud(){
-  $('name').textContent=mode==='home'?tx('map'):mode==='story'?(st?fName(st.i):''):`${w.k+1}. ${ln(w.k)}`;$('pause').classList.toggle('hide',mode==='story');$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
+function hud(){$('soil').classList.toggle('slim',mode==='play'||mode==='done');
+  $('name').textContent=mode==='home'?tx('map'):mode==='story'?(st?fName(st.i):''):curName();$('pause').classList.toggle('hide',mode==='story');$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
   const s=[1,2,3,4].map(o=>w.ns.reduce((a,n)=>a+(n.o===o?tot(n):0),0)+w.us.filter(u=>u.o===o).length),sum=s.reduce((a,b)=>a+b,0)||1;html($('bar'),s.map((v,i)=>v?`<i style="width:${Math.round(v/sum*100)}%;flex:1 1 auto;background:${['#e8362a','#4d6bd0','#f2b90f','#a35de6'][i]}">${v/sum>.12?Math.round(v):''}</i>`:'').join(''));
-  if(mode!=='play')return;
+  if(mode!=='play'){if(mode!=='done')html($('ctx'),'');return}
   $('pause').classList.toggle('on',paused);
   const sk=skillBar();$('orders').classList.toggle('withsk',!!sk);
   html($('orders'),sk?`<button data-cyc="1" class="on" aria-label="${tx('sendShare')} ${share*100}%"><small>${tx('send')}</small>${share*100}%</button>`+sk:[.25,.5,.75,1].map(v=>`<button data-s="${v}" class="${share===v?'on':''}" aria-pressed="${share===v}">${v*100}%</button>`).join(''));
   if(sel>=0&&w.ns[sel].o!==1)sel=-1;
+  if(w.tut){const S=w.tut.steps;while(w.step<S.length-1&&S[w.step][2](w))w.step++}
   if(aim){html($('ctx'),`<p>${tx('hint')[aim]}</p>`);return}
-  if(sel<0||note){html($('ctx'),`<p>${note||(paused?tx('paused'):lt(w.k))}</p>`);return}
+  if(sel<0||note){const t=note||(paused?tx('paused'):w.tut?w.tut.steps[w.step][de()?1:0]:w.t<7?lt(w.k):'');html($('ctx'),t?`<p>${t}</p>`:'');return}
   const n=w.ns[sel],T=TYPE[n.t],b=[];
   if(w.L.up)b.push(n.l<T.max?`<button data-up="1" ${canUp(n)?'':'disabled'} aria-label="${tx('up')}, ${UP[n.l]}${tx('ants')}">${tx('up')}<br><small>${UP[n.l]}</small></button>`:`<button disabled>${tx('up')}<small>${tx('top')}</small></button>`);
-  if(w.k>0)for(const t in TYPE)if(t!==n.t)b.push(`<button data-t="${t}" ${tot(n)>=SWAP+1?'':'disabled'} aria-label="${tn(t)}, ${SWAP}${tx('ants')}">${tn(t)}<br><small>${SWAP}</small></button>`);
+  if(w.tut?w.L.swap:w.k>0)for(const t in TYPE)if(t!==n.t)b.push(`<button data-t="${t}" ${tot(n)>=SWAP+1?'':'disabled'} aria-label="${tn(t)}, ${SWAP}${tx('ants')}">${tn(t)}<br><small>${SWAP}</small></button>`);
   html($('ctx'),`<p><b>${tn(n.t)}${n.l>1?tx('lvl')+n.l:''}.</b> ${td(n.t)} ${tx('cost')}</p>${b.length?`<div class="btns">${b.join('')}</div>`:''}`);
 }
 // skills: drag a ready skill from its button onto the garden and let go where it should act
@@ -751,7 +788,7 @@ function home(){mode='home';picking=false;aim=false;st=null;$('story').classList
   homeBtns();paintGarden();hud()}
 function homeBtns(){$('tapmap').textContent=tx('tapMap');const tot3=LV.reduce((a,l,i)=>a+starsOf(i),0);
   $('lv').innerHTML=`<span class="st">★ ${tot3} / ${LV.length*3}<span class="purse">${seedIco}${P.seeds}</span></span><span>${tx('starsHint')}</span>`;
-  const fresh=!P.won&&!P.seeds;$('tapmap').style.display=fresh?'':'none';$('meta').style.display=fresh?'none':'';$('meta').innerHTML=`<button id="bup">${tx('stronger')}</button><button id="bhill">${tx('myHill')}</button>`;$('bup').onclick=upgrades;$('bhill').onclick=myHill;
+  $('tapmap').style.display='none';$('meta').innerHTML=`<button id="blearn" class="${P.tut<TUT.length&&!P.won?'go':''}">${tx('learn')}</button><button id="bup">${tx('stronger')}</button><button id="bhill">${tx('myHill')}</button>`;$('blearn').onclick=tutList;$('bup').onclick=upgrades;$('bhill').onclick=myHill;
   $('diff').innerHTML=Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d===P.diff?'on':''}" aria-pressed="${d===P.diff}">${tx('diff')[d]}</button>`).join('')}
 // ---------- lasting progress: seeds from every garden, upgrades and a home hill to decorate ----------
 const UPG=[['g',.04],['f',.04],['u',.04],['spd',.03],['make',.04]],UPCOST=[20,35,55,80,110];
@@ -788,6 +825,12 @@ function myHill(){const cur=P.deco[hillPick],sc=dlg.open?dlg.scrollTop:0;
   cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height;let b=-1,d=60;SLOTS.forEach(([sx,sy],i)=>{const q=Math.hypot(sx-x,sy-10-y);if(q<d){d=q;b=i}});if(b>=0){hillPick=b;myHill()}};
   dlg.querySelectorAll('[data-dk]').forEach(b=>{const id=b.dataset.dk,c=DECO.find(d=>d[0]===id)[1],mc=b.querySelector('canvas');drawDeco(mc.getContext('2d'),id,32,48,1);
     b.onclick=()=>{if(!P.own.includes(id)){if(P.seeds<c)return;P.seeds-=c;P.own.push(id)}P.deco[hillPick]=id;save();myHill()}});dlg.scrollTop=sc}
+const tName=i=>TUT[i].n[de()?1:0],curName=()=>w.tut?`${w.k+1}. ${tName(w.k)}`:`${w.k+1}. ${ln(w.k)}`,again=()=>w.tut?playTut(w.k):play(w.k);
+function playTut(i){mode='play';paused=false;sel=-1;drag=null;note='';aim=false;share=.5;w=world(i,'Relaxed',boost(),TUT[i]);w.tut=TUT[i];w.step=0;$('home').classList.add('hide');$('play').classList.remove('hide');hud();paintGarden()}
+function tutList(){open(`<h2 tabindex="-1" autofocus>${tx('learn')}</h2><p>${tx('tutSub')}</p>${TUT.map((T,i)=>`<button class="pk${i===Math.min(P.tut,TUT.length-1)?' go':''}" data-tu="${i}"><b>${i<P.tut?'✓ ':''}${tx('lesson')} ${i+1}: ${tName(i)}</b></button>`).join('')}<button id="ok">${tx('close')}</button>`);on('ok');dlg.querySelectorAll('[data-tu]').forEach(b=>b.onclick=()=>{shut();playTut(+b.dataset.tu)})}
+function tutEnded(){const k=w.k,win=w.over>0;mode='done';const fresh=win&&k>=P.tut,seeds=fresh?5:0;if(win)P.tut=Math.max(P.tut,k+1);P.seeds+=seeds;save();const last=k+1>=TUT.length;
+  open(win?`<h2>${tx('lessonDone')}</h2>${last?`<p>${tx('tutAll')}</p>`:''}${seeds?`<p class="purse">${seedIco}<b>${tx('gotSeeds')(seeds)}</b></p>`:''}${last?`<button class="go" id="d">${tx('toCamp')}</button>`:`<button class="go" id="a">${tx('nextL')}${tName(k+1)}</button>`}<button id="b">${tx('again')}</button>${last?'':`<button id="d">${tx('choose')}</button>`}`:`<h2>${tx('lost')}</h2><p>${tx('lostTip')}</p><button class="go" id="b">${tx('retry')}</button><button id="d">${tx('choose')}</button>`);
+  if($('a'))on('a',()=>playTut(k+1));on('b',()=>playTut(k));on('d',home)}
 function play(k){mode='play';paused=false;sel=-1;drag=null;note='';aim=false;share=.5;w=world(k,P.diff,boost());$('home').classList.add('hide');$('play').classList.remove('hide');hud();paintGarden()}
 let picking=false;
 
@@ -796,8 +839,8 @@ function help(){open(`${tx('helpT')}<button class="go" id="ok">${tx('ok')}</butt
 let firstLang=false;
 function pickLang(first){firstLang=first;open(`<h2>Language · Sprache</h2><button class="go" id="le" lang="en">English</button><button class="go" id="ld" lang="de">Deutsch</button>`);
   for(const [id,l] of [['le','en'],['ld','de']])on(id,()=>{firstLang=false;P.lang=l;save();document.documentElement.lang=l;musBtn();if(mode==='home')homeBtns();hud();if(first&&!P.seen)playStory(0)})}
-$('leave').onclick=()=>{if(mode==='story')return endStory();if(mode==='home')return help();const was=paused;paused=true;hud();open(`<h2>${ln(w.k)}</h2><p>${tx('pausedBattle')}</p><button class="go" id="a">${tx('keep')}</button><button id="b">${tx('restart')}</button><button id="h">${tx('how')}</button><button id="d">${tx('other')}</button>`);on('a',()=>{paused=was;hud()});on('b',()=>play(w.k));$('h').onclick=help;on('d',home)};
-function ended(){const k=w.k,win=w.over>0,T=w.t/DIFF[w.diff].speed,m=Math.floor(T/60),s=String(Math.floor(T%60)).padStart(2,'0');mode='done';const before=P.won,got=STARS_OF[w.diff];const fresh=win&&k>=before,seeds=win?6+4*got+(fresh?10:0):3;P.seeds+=seeds;if(win){P.won=Math.max(P.won,k+1);P.stars[k]=Math.max(P.stars[k]||0,got)}save();const sd=`<p class="purse">${seedIco}<b>${tx('gotSeeds')(seeds)}</b>${fresh?tx('first'):''}</p>`;const ch=FILMS.findIndex(F=>F.need>before&&F.need<=P.won);
+$('leave').onclick=()=>{if(mode==='story')return endStory();if(mode==='home')return help();const was=paused;paused=true;hud();open(`<h2>${curName()}</h2><p>${tx('pausedBattle')}</p><button class="go" id="a">${tx('keep')}</button><button id="b">${tx('restart')}</button><button id="h">${tx('how')}</button><button id="d">${tx('other')}</button>`);on('a',()=>{paused=was;hud()});on('b',again);$('h').onclick=help;on('d',home)};
+function ended(){if(w.tut)return tutEnded();const k=w.k,win=w.over>0,T=w.t/DIFF[w.diff].speed,m=Math.floor(T/60),s=String(Math.floor(T%60)).padStart(2,'0');mode='done';const before=P.won,got=STARS_OF[w.diff];const fresh=win&&k>=before,seeds=win?6+4*got+(fresh?10:0):3;P.seeds+=seeds;if(win){P.won=Math.max(P.won,k+1);P.stars[k]=Math.max(P.stars[k]||0,got)}save();const sd=`<p class="purse">${seedIco}<b>${tx('gotSeeds')(seeds)}</b>${fresh?tx('first'):''}</p>`;const ch=FILMS.findIndex(F=>F.need>before&&F.need<=P.won);
   open(win?`<h2>${tx(k+1<LV.length?'won':'wonAll')}</h2><p class="big">${[1,2,3].map(n=>n<=got?'★':'☆').join('')}</p><p>${tx('took')(ln(k),m+':'+s)}</p>${sd}${ch>0?`<button class="go" id="sc">${tx('newCh')}${fName(ch)}</button>`:''}${k+1<LV.length?`<button class="go" id="a">${tx('next')}${ln(k+1)}</button>`:''}<button id="b">${tx('again')}</button><button id="d">${tx('choose')}</button>`:`<h2>${tx('lost')}</h2><p>${tx('lostTip')}</p>${sd}<button class="go" id="b">${tx('retry')}</button><button id="d">${tx('choose')}</button>`);
   if($('sc'))on('sc',()=>playStory(ch,()=>k+1<LV.length?play(k+1):home()));if($('a'))on('a',()=>play(k+1));on('b',()=>play(k));on('d',home)}
 // ---------- story: short films drawn with the game's own pieces. Chapter 1 plays on first start; the rest unlock with gardens ----------
@@ -992,7 +1035,47 @@ function frame(now){const d=Math.min(.1,(now-last)/1000||0);last=now;
   if(mode==='play'&&w.over)ended();
   paint();if(now-ui>250){ui=now;hud()}requestAnimationFrame(frame)}
 const ro=new ResizeObserver(()=>w&&paintGarden());
-const start=d=>{musBtn();if(d&&Number.isInteger(d.won)){P.won=Math.max(P.won,Math.min(LV.length,d.won))}if(P.lang)document.documentElement.lang=P.lang;musBtn();home();ro.observe($('wrap'));requestAnimationFrame(frame);if(!P.lang)pickLang(true);else if(!P.seen)playStory(0)};
+// ---------- loading page: a painted garden with Pip and her ants, the title and a loading bar ----------
+function sideAnt(g,x,y,s,col,dark,t,crown,wing){g.save();g.translate(x,y);g.scale(s,s);const st=Math.sin(t*9);
+  g.strokeStyle='#2a170b';g.lineWidth=2.2;g.lineCap='round';
+  for(let i=0;i<3;i++){const lx=-10+i*10,sw=(i%2?st:-st)*4;g.beginPath();g.moveTo(lx,-12);g.lineTo(lx+sw-4,-4);g.lineTo(lx+sw-1,0);g.stroke()}
+  if(wing){g.fillStyle='#ffffffb0';g.beginPath();g.ellipse(-4,-30,16,7,-.5+st*.25,0,7);g.fill();g.stroke()}
+  const E=(x,y,a,b,f)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=f;g.fill();g.stroke()};
+  E(-20,-16,12,10,col);E(-3,-16,8,6,col);E(13,-20,9,8,col);
+  g.fillStyle='#ffffff88';g.beginPath();g.ellipse(-23,-21,4,2.5,-.4,0,7);g.fill();
+  g.fillStyle='#111';g.beginPath();g.arc(17,-22,2,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(17.6,-22.6,.7,0,7);g.fill();
+  g.beginPath();g.moveTo(16,-27);g.quadraticCurveTo(22,-38,28,-36);g.stroke();g.beginPath();g.moveTo(13,-27);g.quadraticCurveTo(14,-40,20,-42);g.stroke();
+  if(crown){g.fillStyle='#ffc91f';g.beginPath();g.moveTo(7,-26);g.lineTo(8,-34);g.lineTo(11,-29);g.lineTo(13,-36);g.lineTo(15,-29);g.lineTo(18,-34);g.lineTo(18,-26);g.closePath();g.fill();g.stroke()}
+  g.restore()}
+function paintSplash(cv,t,p){const g=cv.getContext('2d'),r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r)}g.setTransform(r,0,0,r,0,0);
+  const u=Math.min(W/400,H/700)*(W>H?1.25:1.15),gy=H*(W>H?.66:.72);
+  let q=g.createLinearGradient(0,0,0,gy);q.addColorStop(0,'#7cc3e8');q.addColorStop(.6,'#ffe0a3');q.addColorStop(1,'#ffc27a');g.fillStyle=q;g.fillRect(0,0,W,H);
+  const sx=W*.78,sy=H*.16;q=g.createRadialGradient(sx,sy,10,sx,sy,W*.6);q.addColorStop(0,'#fff6d0');q.addColorStop(.15,'#fff0b0aa');q.addColorStop(1,'#fff0b000');g.fillStyle=q;g.fillRect(0,0,W,H);
+  g.fillStyle='#fff8e0';g.beginPath();g.arc(sx,sy,28*u,0,7);g.fill();
+  for(const [y,c,a] of [[gy-70*u,'#a9cf74',.9],[gy-35*u,'#86b94e',1]]){g.globalAlpha=a;g.fillStyle=c;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,y+Math.sin(x/90+y)*18*u+Math.sin(x/37)*6*u);g.lineTo(W,H);g.fill()}g.globalAlpha=1;
+  const mx=W*.5,mw=Math.min(W*.62,260*u),mh=mw*.62;q=g.createRadialGradient(mx-mw*.25,gy-mh*.8,10,mx,gy,mw);q.addColorStop(0,'#d69a5e');q.addColorStop(1,'#7e4a24');g.fillStyle=q;g.strokeStyle='#2a170b';g.lineWidth=3;g.beginPath();g.ellipse(mx,gy,mw/2,mh,0,Math.PI,0);g.closePath();g.fill();g.stroke();
+  g.fillStyle='#a8703f';for(let i=0;i<60;i++){const a=Math.PI+((i*2.39)%Math.PI),rr=((i*37)%100)/100;g.beginPath();g.arc(mx+Math.cos(a)*rr*mw*.48,gy+Math.sin(a)*rr*mh*.95,2*u,0,7);g.fill()}
+  g.fillStyle='#2a170b';g.beginPath();g.ellipse(mx,gy-2,mw*.11,mh*.2,0,Math.PI,0);g.fill();
+  g.strokeStyle='#5b3511';g.lineWidth=3*u;g.beginPath();g.moveTo(mx+mw*.05,gy-mh);g.lineTo(mx+mw*.05,gy-mh-50*u);g.stroke();g.fillStyle='#d52b1e';g.beginPath();g.moveTo(mx+mw*.05,gy-mh-50*u);g.quadraticCurveTo(mx+mw*.05+30*u,gy-mh-44*u+Math.sin(t*3)*4*u,mx+mw*.05+36*u,gy-mh-38*u);g.lineTo(mx+mw*.05,gy-mh-30*u);g.fill();
+  q=g.createLinearGradient(0,gy,0,H);q.addColorStop(0,'#78b544');q.addColorStop(1,'#4f8a2a');g.fillStyle=q;g.fillRect(0,gy,W,H-gy);
+  g.strokeStyle='#3d7a2a';g.lineWidth=2;for(let i=0;i<90;i++){const x=(i*73.3)%W,y=gy+((i*41)%100)/100*(H-gy),h=(8+(i%5)*3)*u,sw=Math.sin(t*1.5+i)*2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+sw,y-h/2,x+sw*2,y-h);g.stroke()}
+  for(let i=0;i<9;i++){const x=(i*131.7+40)%W,y=gy+12*u+((i*53)%80)/80*(H-gy-60*u);g.fillStyle='#fff';for(let k=0;k<6;k++){const a=k*Math.PI/3;g.beginPath();g.ellipse(x+Math.cos(a)*4*u,y+Math.sin(a)*4*u,3.4*u,1.8*u,a,0,7);g.fill()}g.fillStyle='#ffc91f';g.beginPath();g.arc(x,y,2.2*u,0,7);g.fill()}
+  const walk=(t*30*u)%(W+200*u);for(let i=0;i<4;i++)sideAnt(g,(walk+i*46*u)%(W+120*u)-60*u,gy+30*u+(i%2)*10*u,1.05*u,'#d52b1e','#7d0f08',t+i*.3);
+  sideAnt(g,mx+mw*.3,Math.min(H-64,gy+86*u),2.1*u,'#d52b1e','#7d0f08',t*.3,true);
+  sideAnt(g,W*.2+Math.sin(t*.8)*40*u,H*.36+Math.sin(t*2)*12*u,.95*u,'#d52b1e','#7d0f08',t*2,false,true);
+  g.textAlign='center';g.textBaseline='middle';const fs=Math.min(64*u,W/6.2);g.font=`800 ${fs}px Grandstander,"Trebuchet MS",sans-serif`;g.lineJoin='round';
+  for(const [txt,y] of [['Hill and',H*.13],['Wing',H*.13+fs*.95]]){g.lineWidth=fs*.2;g.strokeStyle='#2a170b';g.strokeText(txt,W/2,y+fs*.06);g.lineWidth=fs*.12;g.strokeStyle='#7d0f08';g.strokeText(txt,W/2,y);g.fillStyle='#ffe9b8';g.fillText(txt,W/2,y)}
+  const bw=Math.min(W*.7,320),bx=(W-bw)/2,by=H-52;g.fillStyle='#2a170bcc';g.beginPath();g.roundRect(bx-4,by-4,bw+8,26,13);g.fill();q=g.createLinearGradient(bx,0,bx+bw,0);q.addColorStop(0,'#ff8a00');q.addColorStop(1,'#ffd02e');g.fillStyle=q;g.beginPath();g.roundRect(bx,by,Math.max(18,bw*p),18,9);g.fill();
+  g.font=`800 13px Grandstander,"Trebuchet MS",sans-serif`;g.fillStyle='#2a170b';g.fillText(Math.round(p*100)+'%',W/2,by+10)}
+function splash(done){const el=document.createElement('div');el.id='splash';el.innerHTML='<canvas></canvas>';document.body.appendChild(el);const cv=el.querySelector('canvas'),t0=performance.now();let fin=false,ready=false;
+  Promise.all([document.fonts?.ready||0,new Promise(r=>document.readyState==='complete'?r():addEventListener('load',r,{once:true}))]).then(()=>ready=true);setTimeout(()=>ready=true,4000);
+  const go=()=>{if(fin)return;fin=true;el.classList.add('out');setTimeout(()=>{el.remove();done()},450)};el.onclick=()=>{if(ready)go()};
+  const tick=now=>{if(fin)return;const t=(now-t0)/1000,p=Math.min(1,t/2.2)*(ready?1:.85);paintSplash(cv,t,p);if(p>=1&&t>2.4)go();else requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+// ---------- what is new: shown once after an update ----------
+const VER='1.5',NEWS={en:['Learning campaign: five short lessons that show everything, step by step.','Seeds from every garden: buy lasting upgrades (Upgrades) and decorate your own hill (My hill).','Skills: drag them onto the garden. A green ring means ready, an orange ring shows how long a skill still works.','Rival and empty nests show "?" instead of their number of ants.','More room for the garden: hints now appear right in the garden. In landscape the bar stays at the bottom.','A new loading page.'],
+ de:['Lernkampagne: fünf kurze Lektionen, die alles Schritt für Schritt zeigen.','Samen aus jedem Garten: Kaufe dauerhafte Verbesserungen (Stärker) und schmücke deinen eigenen Hügel (Mein Hügel).','Fähigkeiten ziehst du jetzt aufs Spielfeld. Ein grüner Ring heisst bereit, ein oranger Ring zeigt, wie lange sie noch wirkt.','Fremde und leere Nester zeigen „?“ statt ihrer Ameisenzahl.','Mehr Platz fürs Spielfeld: Hinweise erscheinen direkt im Garten. Im Querformat bleibt die Leiste unten.','Eine neue Ladeseite.']};
+function news(){P.ver=VER;save();open(`<h2 tabindex="-1" autofocus>${tx('newsT')(VER)}</h2><ul class="news">${NEWS[de()?'de':'en'].map(x=>`<li>${x}</li>`).join('')}</ul><button class="go" id="ok">${tx('ok')}</button>`);on('ok')}
+const start=d=>{musBtn();if(d&&Number.isInteger(d.won)){P.won=Math.max(P.won,Math.min(LV.length,d.won))}if(P.lang)document.documentElement.lang=P.lang;musBtn();home();ro.observe($('wrap'));requestAnimationFrame(frame);splash(()=>{if(!P.lang){P.ver=VER;pickLang(true)}else if(!P.seen){P.ver=VER;save();playStory(0)}else if(P.ver!==VER)news()})};
 window.claude?.hot?.snapshot?.(()=>P);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }</script>
