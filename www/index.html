@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hill and Wing</title>
+<meta name="claude:search" content="Hill and Wing is a calm real-time strategy game about ants in a garden. Plays in portrait and landscape. Gardens are picked on a hand-drawn garden map with stars per garden. The player drags from nest to nest to send ground, flying and underground ants, and turns nests into ant hills, wing nests, burrows, thorn posts or leaf gardens, and can pause to give orders. Playable in English or German. A short animated 3D story about Pip and the red hill, with its own music, plays at the start and unlocks new chapters. From garden 2 on, four skills (scent trail, honeydew, rain, ant spray) recharge over time, the stronger ones more slowly. Ten gardens against the computer with a soft lofi background tune, seen from above on a green lawn with puddles and twig bridges. Also: nest capture game, node conquest RTS, ant war.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>@font-face{font-family:Grandstander;font-weight:600;font-display:swap;src:url(fonts/grandstander-latin-600-normal.woff2) format("woff2")}@font-face{font-family:Grandstander;font-weight:800;font-display:swap;src:url(fonts/grandstander-latin-800-normal.woff2) format("woff2")}</style>
+<style>
+/* VOICE playful, unhurried
+   IDEA a patch of lawn seen by a child lying on their stomach; controls sit in the soil below it
+   PICTURE the living garden: nests, ant trails, wings over water
+   COLOUR lawn green, dark soil, red ants for you, navy, yellow and violet rivals
+   TYPE Grandstander throughout, 600 and 800
+   LAYOUT one phone screen: strength bar, garden, orders in the soil; centred on wide screens */
+:root{color-scheme:light;--soil:#3b2213;--soil2:#57351f;--ink:#2a170b;--you:#d52b1e;--leaf:#d9f08a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#2c180c;color:#fff;font:600 15px/1.3 Grandstander,"Trebuchet MS",sans-serif;overflow:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:var(--ink);background:#fff;border:0;border-radius:10px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #ffd02e;outline-offset:2px}
+button:disabled{background:#80614c;color:#f0dfd2;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;min-height:540px;max-width:560px;margin:auto;display:flex;flex-direction:column;background:var(--soil);box-shadow:0 0 50px #0007;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+button{box-shadow:0 3px 0 #00000055;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #00000055}
+button:disabled{box-shadow:none}
+#top{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:8px 10px 10px;background:linear-gradient(#4d2d18,#3b2213);border-bottom:3px solid #2a170b;position:relative;z-index:1}
+#name{font-weight:800;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar{display:flex;height:19px;border-radius:10px;overflow:hidden;background:#2a170b;margin-top:6px;box-shadow:inset 0 1px 3px #000a}
+#bar i{display:block;box-shadow:inset 0 4px 0 #ffffff38,inset 0 -3px 0 #0000002a;transition:width .8s ease;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center;color:#fff;text-shadow:0 1px 0 #0008;overflow:hidden;white-space:nowrap}
+#top button{padding:2px 10px 0;min-width:76px}
+#mus,#fs{width:44px;min-width:44px!important;padding:0!important;display:grid;place-items:center}
+#fs svg{width:22px;height:22px}
+#fs.on{background:#ffd02e}
+#mus svg{width:24px;height:24px}
+#mus.off{background:#80614c;color:#f0dfd2}
+#pause.on{background:#ffd02e}
+#wrap{flex:1 1 0;min-height:0;position:relative;background:#86b93c;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#cv3{background:#2c180c}
+.five.withsk{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}
+.five button[data-cyc]{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;font-size:17px;font-weight:800;padding:0}
+.five button[data-cyc] small{font-size:13px;font-weight:600;opacity:.8}
+.sk{justify-self:center;position:relative;width:44px;height:44px;min-height:0;border-radius:50%;padding:0;display:grid;place-items:center;color:#5b4026;border:3px solid #2a170b;
+  background:radial-gradient(circle at 50% 50%,#f4e6c4 0 58%,transparent 60%),conic-gradient(#ffd02e var(--p),#8a7458 0);box-shadow:0 3px 0 #00000055}
+.sk svg{width:21px;height:21px;opacity:.45}
+.sk i{position:absolute;right:-7px;top:-7px;font-style:normal;font-size:12px;font-weight:800;color:#fff;background:#3b2213;border-radius:9px;padding:1px 5px 0;line-height:16px}
+.sk.ready{background:radial-gradient(circle at 35% 30%,#fff7d6,#ffd02e 70%);color:#3b2213;animation:glow 1.6s ease-in-out infinite}
+.sk.ready svg{opacity:1}
+.sk.aim{background:#fff;outline:3px solid #ffd02e}
+.sk.live{border-color:#ffc23a}
+@keyframes glow{50%{box-shadow:0 3px 0 #2a170b88,0 0 16px #ffd02e}}
+#soil{flex:none;height:206px;padding:10px 12px 10px;border-top:4px solid #4f7a22;background:radial-gradient(circle,#ffffff0d 0 1.5px,transparent 2.5px) 0 0/23px 19px,radial-gradient(circle,#0000001f 0 2px,transparent 3px) 11px 9px/31px 27px,linear-gradient(#4a2b18,#3b2213 70%);overflow:hidden}
+#home,#play,#story{height:100%;display:flex;flex-direction:column}
+#story{gap:8px}
+#cap{flex:1 1 0;min-height:0;margin:0;background:#2c180c;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.35;box-shadow:inset 0 2px 5px #000a;overflow:hidden}
+#snext{flex:1;background:#ffd02e;font-weight:800;min-height:48px}
+.five{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.15fr);gap:6px}
+.five button.spr{background:radial-gradient(circle at 35% 30%,#efe4ff,#b9a2e6);color:var(--ink);font-weight:800;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:14px;padding:0 4px}
+.five button.spr svg{width:18px;height:18px;flex:none}
+.five button.spr.on{background:#ffd02e}
+.five button.spr:disabled{background:#80614c;color:#f0dfd2}
+.five button{background:var(--soil2);color:#fff;padding:2px 0 0;min-height:40px}
+.five button.on{background:var(--leaf);color:var(--ink);font-weight:800}
+#ctx{margin-top:8px;flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;background:#2c180c;border-radius:14px;padding:8px 9px;box-shadow:inset 0 2px 5px #000a}
+#ctx p{flex:none;margin:0;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.btns{display:flex;gap:5px;margin-top:auto}
+#ctx button{flex:1 1 0;height:50px;min-height:0;font-size:13px;line-height:1.1;padding:4px 2px 2px;overflow:hidden;hyphens:auto;overflow-wrap:anywhere}
+#ctx small{display:inline-block;margin-top:2px;font-size:13px;padding:0 6px;border-radius:6px;background:#00000014}
+#ctx small::before{content:'−'}
+#home h1{margin:0 0 8px;font-weight:800;font-size:30px;line-height:1.05;color:#ffe9b8;text-shadow:0 3px 0 #2a170b}
+#home .tapmap{margin:0 0 6px;font-size:14px;opacity:.75}
+#home p{margin:2px 0 10px;opacity:.85}
+#lv{display:flex;flex-direction:column;gap:2px;margin-bottom:8px;font-size:14px;opacity:.9}
+#lv .st{font-weight:800;font-size:20px;color:#ffd02e}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:auto}
+.three button{background:var(--soil2);color:#fff;padding:2px 8px 0}
+.three .on{background:#fff;color:var(--ink)}
+dialog{border:0;border-radius:20px;background:#fff8ea;color:var(--ink);width:min(90vw,400px);max-height:90%;overflow:auto;padding:22px 20px 20px;box-shadow:0 8px 0 #2a170b55,0 24px 50px #000a}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+dialog::backdrop{background:#2c180cbb}
+dialog h2{margin:0 0 8px;font-weight:800;font-size:28px;line-height:1.1;color:#3b2213}
+dialog p{margin:0 0 10px}
+dialog p.big{font-size:34px;line-height:1;color:#e9a000;letter-spacing:4px;margin:2px 0 6px}
+dialog b{color:#8a2a12}
+dialog button{display:block;width:100%;margin-top:9px;background:#f1e4d8;min-height:50px;padding-top:4px;box-shadow:0 3px 0 #d3bfa8}
+dialog button.pk{text-align:left;padding:10px 14px 9px;line-height:1.25}
+dialog button.pk small{display:block;font-size:13px;margin-top:2px;opacity:.8}
+dialog button.go{background:#ffd02e;font-weight:800;box-shadow:0 3px 0 #c79a00}
+.hide{display:none!important}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #app{max-width:none;min-height:300px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32vw);grid-template-rows:auto minmax(0,1fr)}
+  #app>#top{grid-column:1/3}
+  #wrap{grid-column:1;grid-row:2}
+  #soil{grid-column:2;grid-row:2;height:auto;min-height:0;border-top:0;border-left:4px solid #4f7a22}
+  #home h1{font-size:28px}
+  dialog{max-height:94%;width:min(92vw,460px)}
+  #top{padding:5px 10px 6px}
+  #top button{min-height:40px}
+  #ctx p{-webkit-line-clamp:4}
+  .btns{flex-wrap:wrap}
+  #ctx button{flex:1 1 30%;height:46px;hyphens:manual;overflow-wrap:normal}
+  .three button{font-size:14px;padding:2px 4px 0}
+}
+</style>
+<main id="app">
+<div id="top"><div><div id="name"></div><div id="bar"></div></div><button id="fs" aria-label="Full screen" class="hide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="mus" aria-label="Music" aria-pressed="true"></button><button id="pause">Pause</button><button id="leave">Menu</button></div>
+<div id="wrap"><canvas id="cv" role="img" aria-label="Garden seen from above with ant nests"></canvas><canvas id="cv3" aria-hidden="true" style="display:none"></canvas></div>
+<section id="soil">
+<div id="home"><h1>Hill and Wing</h1><div id="lv"></div><p class="tapmap" id="tapmap"></p><div class="three" id="diff"></div></div>
+<div id="play" class="hide"><div class="five" id="orders"></div><div id="ctx"></div></div>
+<div id="story" class="hide"><p id="cap"></p><div class="btns"><button id="snext"></button></div></div>
+</section></main>
+<dialog id="dlg"></dialog>
+
+<script id="core">
+// Game rules only, no drawing. Change numbers here to rebalance.
+const MW=360,MH=500,CELL=10;
+const TYPE={hill:{n:'Ant hill',k:'g',cap:[20,35,50],make:[.5,.75,1],max:3,d:'Makes ground ants. Strong, but they walk around water and stones.'},
+ wing:{n:'Wing nest',k:'f',cap:[15,26,38],make:[.38,.56,.75],max:3,d:'Makes flying ants. Fast and cross everything, but fight at 70%.'},
+ burrow:{n:'Burrow',k:'u',cap:[15,26,38],make:[.38,.56,.75],max:3,d:'Makes underground ants. Slow, but they dig under everything. Thorns miss them.'},
+ post:{n:'Thorn post',cap:[20,30,40],max:3,d:'Spits at enemy ants nearby. Ants inside defend 50% better.'},
+ leaf:{n:'Leaf garden',cap:[20],max:1,d:'Each leaf garden makes all your ants 20% faster and stronger.'}};
+const UP=[0,10,20],SWAP=15,SPEED={g:25,f:42,u:16},FLY=.7;         // a flying ant fights at 70%
+const DIFF={Relaxed:{every:8,margin:1.6,share:.6,make:.65,speed:.75,spray:14},Normal:{every:5,margin:1.3,share:.75,make:.95,speed:.85,spray:10},Hard:{every:2.8,margin:1.12,share:.9,make:1,speed:1,spray:8}};
+// Skills: from garden 2 on, each colony has one skill and may use it once per garden
+const POW=['scent','honey','rain','spray'],SPRAY=42,RAIN=8,HONEY=20,SCENT=15;   // spray radius, then seconds each effect lasts
+const CHARGE={scent:25,honey:35,rain:45,spray:60};   // seconds until a skill is ready, again after each use: the stronger, the longer
+// nests: x, y, owner (0 nobody, 1 you, 2-4 rivals), type, level, ants. water: points + width. land: islands and twig bridges
+const LV=[
+ {n:'First steps',tip:'Drag from your red nest to another nest.',nests:[[180,430,1,'hill',1,20],[85,325,0,'hill',1,5],[275,325,0,'hill',1,5],[180,240,0,'hill',1,9],[180,75,2,'hill',1,10]]},
+ {n:'Bigger hills',tip:'Tap your own nest to upgrade it or change what it makes. Both cost ants.',up:1,nests:[[90,435,1,'hill',1,20],[260,400,0,'hill',1,8],[100,290,0,'hill',1,8],[250,240,0,'hill',2,14],[110,150,0,'hill',1,8],[270,75,2,'hill',1,14]],rocks:[[180,330,34,24],[180,165,30,22]]},
+ {n:'Wings',tip:'Flying ants cross water. Ground ants take the twig bridge.',up:1,nests:[[90,435,1,'hill',1,18],[265,435,1,'wing',1,10],[95,310,0,'hill',1,8],[270,310,0,'hill',1,8],[90,180,0,'hill',1,8],[265,180,0,'wing',1,10],[180,70,2,'hill',2,22]],water:[[[-20,245],[120,238],[240,252],[380,245]],34],land:[[75,241,15,30]]},
+ {n:'The island',tip:'Only flying ants reach the island in the pond.',up:1,nests:[[70,440,1,'hill',1,18],[200,445,1,'wing',1,10],[300,350,0,'hill',1,10],[55,320,0,'hill',1,8],[180,245,0,'hill',3,12],[305,165,0,'hill',1,8],[60,140,0,'hill',1,10],[160,55,2,'wing',1,10],[295,60,2,'hill',1,18]],pond:[[180,245,82,66]],land:[[180,245,38,30]]},
+ {n:'Thorns',tip:'Thorn posts spit at ants that come close and defend 50% better. Flying ants often dodge.',up:1,nests:[[180,445,1,'hill',2,25],[60,380,0,'wing',1,8],[300,380,0,'hill',1,8],[180,300,0,'post',1,10],[70,215,0,'hill',1,10],[290,215,0,'hill',1,10],[180,170,0,'post',1,10],[60,85,0,'wing',1,8],[180,60,2,'hill',2,25]],rocks:[[120,335,20,15],[240,130,22,16]]},
+ {n:'Underground',tip:'Burrows make underground ants. They dig straight under water, and thorns cannot hit them.',up:1,swap:1,nests:[[70,440,1,'hill',2,25],[190,400,0,'burrow',1,8],[310,440,0,'hill',1,12],[80,290,0,'hill',1,10],[285,300,0,'hill',1,8],[75,190,0,'hill',1,8],[280,200,0,'hill',1,10],[170,100,0,'hill',1,8],[50,60,0,'hill',1,12],[290,60,2,'hill',2,20]],water:[[[-20,250],[100,240],[250,250],[380,245]],30],land:[[180,245,18,28]]},
+ {n:'Leafcutters',tip:'Each leaf garden makes all your ants 20% faster and stronger.',up:1,swap:1,nests:[[60,435,1,'hill',2,22],[180,440,1,'wing',1,10],[300,410,0,'leaf',1,14],[70,310,0,'hill',1,10],[200,320,0,'post',1,10],[180,190,0,'leaf',1,18],[300,260,0,'hill',1,10],[55,195,0,'hill',1,10],[60,75,0,'leaf',1,14],[180,65,2,'wing',1,10],[300,80,2,'hill',2,22]],rocks:[[125,375,18,14],[245,135,20,15],[120,130,16,13]]},
+ {n:'Two rivals',tip:'The navy and yellow colonies fight each other too.',up:1,swap:1,nests:[[180,440,1,'hill',2,25],[70,400,0,'hill',1,8],[290,400,0,'wing',1,8],[180,320,0,'post',1,12],[60,270,0,'hill',1,10],[300,270,0,'hill',1,10],[180,215,0,'hill',2,16],[60,75,2,'hill',2,22],[300,75,3,'hill',2,22],[180,90,0,'leaf',1,16],[70,170,0,'hill',1,8],[290,170,0,'hill',1,8]]},
+ {n:'Two streams',tip:'Two bridges, and wings for everything else.',up:1,swap:1,nests:[[65,445,1,'hill',2,22],[200,445,1,'wing',1,12],[310,395,0,'burrow',1,10],[60,335,0,'hill',1,8],[180,350,0,'leaf',1,14],[60,235,0,'post',1,12],[180,250,0,'wing',1,14],[300,255,0,'post',1,12],[300,160,0,'hill',1,8],[180,145,0,'leaf',1,14],[50,110,0,'hill',1,10],[160,55,2,'wing',1,12],[295,55,2,'hill',2,24]],water:[[[-20,290],[120,296],[240,305],[380,312]],26],water2:[[[-20,190],[120,196],[240,203],[380,210]],26],land:[[62,293,16,26],[298,206,16,26]]},
+ {n:'The whole lawn',tip:'Three rival colonies. Hold a corner, then spread.',up:1,swap:1,nests:[[60,440,1,'hill',2,30],[300,440,2,'hill',2,16],[60,60,3,'hill',2,16],[300,60,4,'hill',2,16],[180,430,0,'burrow',1,8],[180,70,0,'hill',1,8],[55,320,0,'wing',1,8],[305,320,0,'wing',1,8],[55,180,0,'wing',1,8],[305,180,0,'wing',1,8],[180,250,0,'leaf',1,10],[125,340,0,'post',1,12],[235,160,0,'post',1,12]],pond:[[180,250,66,52]],land:[[180,250,32,26]]}];
+const inE=(x,y,e,p=0)=>((x-e[0])/(e[2]+p))**2+((y-e[1])/(e[3]+p))**2<1;
+const segD=(x,y,a,b)=>{const t=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2)));return Math.hypot(x-a[0]-t*(b[0]-a[0]),y-a[1]-t*(b[1]-a[1]))};
+function wet(L,x,y,p=0){
+  if((L.land||[]).some(e=>inE(x,y,e,-Math.min(p,4))))return false;
+  if((L.pond||[]).some(e=>inE(x,y,e,p)))return true;
+  return [L.water,L.water2].some(r=>r&&r[0].some((a,i)=>i&&segD(x,y,r[0][i-1],a)<r[1]/2+p));
+}
+const solid=(L,x,y)=>x<6||y<6||x>MW-6||y>MH-6||wet(L,x,y,5)||(L.rocks||[]).some(e=>inE(x,y,e,7));
+// Shortest walk on a grid, then pulled straight. null = cannot walk there
+function findPath(L,grid,A,B){
+  const W=MW/CELL,H=MH/CELL,id=(x,y)=>Math.min(H-1,Math.floor(y/CELL))*W+Math.min(W-1,Math.floor(x/CELL)),s=id(A.x,A.y),e=id(B.x,B.y);
+  const d=new Float64Array(W*H).fill(1e9),from=new Int32Array(W*H).fill(-1),done=new Uint8Array(W*H);d[s]=0;const open=[s];
+  while(open.length){let k=0;for(let i=1;i<open.length;i++)if(d[open[i]]<d[open[k]])k=i;const c=open.splice(k,1)[0];if(done[c])continue;done[c]=1;if(c===e)break;
+    const cx=c%W,cy=(c-cx)/W;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const x=cx+dx,y=cy+dy,n=y*W+x;if((!dx&&!dy)||x<0||y<0||x>=W||y>=H||done[n]||(grid[n]&&n!==e))continue;if(dx&&dy&&(grid[cy*W+x]||grid[y*W+cx]))continue;const q=d[c]+Math.hypot(dx,dy);if(q<d[n]){d[n]=q;from[n]=c;open.push(n)}}}
+  if(d[e]>1e8)return null;
+  const p=[[B.x,B.y]];for(let c=from[e];c!==s&&c>=0;c=from[c])p.push([(c%W+.5)*CELL,(Math.floor(c/W)+.5)*CELL]);p.push([A.x,A.y]);p.reverse();
+  const free=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<=l;t+=3)if(solid(L,a[0]+(b[0]-a[0])*t/l,a[1]+(b[1]-a[1])*t/l))return false;return true};
+  const out=[p[0]];let i=0;while(i<p.length-1){let j=p.length-1;while(j>i+1&&!free(p[i],p[j]))j--;out.push(p[j]);i=j}return out;
+}
+const len=p=>p.reduce((s,a,i)=>i?s+Math.hypot(a[0]-p[i-1][0],a[1]-p[i-1][1]):0,0);
+function world(k,diff='Normal'){
+  const L=LV[k],W=MW/CELL,H=MH/CELL,grid=new Uint8Array(W*H);
+  for(let i=0;i<W*H;i++)grid[i]=solid(L,(i%W+.5)*CELL,(Math.floor(i/W)+.5)*CELL)?1:0;
+  const ns=L.nests.map((a,i)=>{const n={i,x:a[0],y:a[1],o:a[2],t:a[3],l:a[4],g:0,f:0,u:0,acc:0,cd:0,flash:0};n[TYPE[a[3]].k||'g']=a[5];return n});
+  const walk=ns.map(()=>[]);ns.forEach((a,i)=>ns.forEach((b,j)=>{if(j>i){const p=findPath(L,grid,a,b);walk[i][j]=p;walk[j][i]=p&&[...p].reverse()}}));
+  const cd={};if(k>0)for(const o of [1,2,3,4]){cd[o]={};for(const q of POW)cd[o][q]=CHARGE[q]}
+  return {k,L,ns,walk,us:[],shots:[],puffs:[],cd,rains:[],scent:{},log:[],t:0,diff,think:{},over:0,ai:[2,3,4]};
+}
+const tot=n=>n.g+n.f+n.u, shown=x=>Math.ceil(x-1e-6);
+const strong=(w,o)=>o?1+.2*Math.min(3,w.ns.filter(n=>n.o===o&&n.t==='leaf').length):1;
+const tough=(w,n)=>strong(w,n.o)*(n.t==='post'?1.5:1)*(1+.1*(n.l-1));
+const capOf=n=>TYPE[n.t].cap[n.l-1], reach=n=>60+8*n.l, SHOT=180;
+// where an ant is drawn (ants walk side by side, three abreast)
+const where=u=>{const e=Math.min(1,Math.hypot(u.x-u.p[0][0],u.y-u.p[0][1])/20);return{x:u.x-Math.sin(u.r)*u.s*e,y:u.y+Math.cos(u.r)*u.s*e}};
+function send(w,a,b,share){
+  if(a===b)return 0;const path=w.walk[a.i][b.i],line=[[a.x,a.y],[b.x,b.y]],g=path?Math.floor(a.g*share+1e-6):0,f=Math.floor(a.f*share+1e-6),u=Math.floor(a.u*share+1e-6);
+  a.g-=g;a.f-=f;a.u-=u;
+  for(let i=0;i<g;i++)w.us.push({o:a.o,k:'g',x:a.x,y:a.y,p:path,i:1,wait:Math.floor(i/3)*.42,s:(i%3-1)*7.5,to:b.i,r:0});
+  for(let i=0;i<f;i++)w.us.push({o:a.o,k:'f',x:a.x,y:a.y,p:line,i:1,wait:Math.floor(i/3)*.34,s:(i%3-1)*9,to:b.i,r:0});
+  for(let i=0;i<u;i++)w.us.push({o:a.o,k:'u',x:a.x,y:a.y,p:line,i:1,wait:Math.floor(i/3)*.5,s:(i%3-1)*7.5,to:b.i,r:Math.atan2(b.y-a.y,b.x-a.x)});
+  return g+f+u;
+}
+// Ant spray: every ant walking or flying in the cloud falls, any colony's. Underground ants and ants in nests are safe
+function spray(w,o,x,y){let n=0;for(const u of w.us)if(!u.dead&&u.k!=='u'&&u.wait<=0){const p=where(u);if(Math.hypot(p.x-x,p.y-y)<SPRAY){u.dead=1;n++}}w.us=w.us.filter(u=>!u.dead);w.puffs.push({x,y,o,t:1.6});return n}
+// Rain: rival flying ants must land for a while. Honeydew: one nest makes ants twice as fast and holds 50% more. Scent trail: your ants move 50% faster
+const ready=(w,o,P)=>!!w.cd[o]&&w.t>=w.cd[o][P];
+function usePow(w,o,P,a,b){if(!ready(w,o,P))return false;
+  if(P==='spray')spray(w,o,a,b);else if(P==='rain')w.rains.push({o,until:w.t+RAIN});else if(P==='scent')w.scent[o]=w.t+SCENT;
+  else if(P==='honey'){if(!a||a.o!==o||!TYPE[a.t].make)return false;a.honey=w.t+HONEY}
+  w.cd[o][P]=w.t+CHARGE[P];w.log.push({o,P});return true}
+const grounded=(w,u)=>u.k==='f'&&w.rains.some(r=>r.o!==u.o&&w.t<r.until), sweet=(w,n)=>w.t<(n.honey||0), fast=(w,o)=>w.t<(w.scent[o]||0);
+function pay(n,c){for(const k of ['g','u','f']){const x=Math.min(n[k],c);n[k]-=x;c-=x}}
+const canUp=n=>n.l<TYPE[n.t].max&&tot(n)>=UP[n.l]+1;
+function upgrade(n){if(!canUp(n))return false;pay(n,UP[n.l]);n.l++;return true}
+function swap(n,t){if(n.t===t||tot(n)<SWAP+1)return false;pay(n,SWAP);n.t=t;n.l=1;n.acc=0;const k=TYPE[t].k;if(k){const a=tot(n);n.g=n.f=n.u=0;n[k]=a}return true}
+function arrive(w,u){
+  const n=w.ns[u.to];if(n.o===u.o){n[TYPE[n.t].k||u.k]++;return}   // your own nest: they join as the kind it makes
+  let a=(u.k==='f'?FLY:1)*strong(w,u.o)/tough(w,n);n.flash=.25;
+  for(const k of ['g','u']){const x=Math.min(n[k],a);n[k]-=x;a-=x}
+  n.f=Math.max(0,n.f-a/FLY);
+  if(tot(n)<1e-6){n.o=u.o;n.l=Math.max(1,n.l-1);n.g=n.f=n.u=0;n[TYPE[n.t].k||u.k]=1;n.acc=0}
+}
+function step(w,dt,rnd=Math.random){
+  if(w.over)return;w.t+=dt;
+  for(const n of w.ns){n.flash=Math.max(0,n.flash-dt);const T=TYPE[n.t];
+    if(n.o&&T.make&&tot(n)<capOf(n)*(sweet(w,n)?1.5:1)){n.acc+=T.make[n.l-1]*dt*(n.o===1?1:DIFF[w.diff].make)*(sweet(w,n)?2:1);while(n.acc>=1){n.acc--;n[T.k]++}}
+    // thorn post: spit at the nearest enemy ant that is not already doomed; it falls only when the spit lands
+    if(n.t==='post'&&n.o&&(n.cd-=dt)<=0){let b=null,d=reach(n);for(const u of w.us)if(u.o!==n.o&&u.k!=='u'&&u.wait<=0&&!u.dead&&!u.aim){const p=where(u),q=Math.hypot(p.x-n.x,p.y-n.y);if(q<d){d=q;b=u}}
+      if(b){n.cd=1.5/n.l;const hit=b.k==='g'||rnd()<.45;if(hit)b.aim=1;w.shots.push({x:n.x,y:n.y,u:b,hit,t:null})}else n.cd=.1}}
+  const sp={};for(const o of [1,2,3,4])sp[o]=strong(w,o);
+  for(const u of w.us){if(u.dead)continue;if(u.wait>0){u.wait-=dt;continue}
+    if(grounded(w,u))continue;let d=SPEED[u.k]*dt*sp[u.o]*(fast(w,u.o)?1.5:1);while(d>0&&u.i<u.p.length){const [X,Y]=u.p[u.i],l=Math.hypot(X-u.x,Y-u.y);if(l>.01)u.r=Math.atan2(Y-u.y,X-u.x);if(l<=d){u.x=X;u.y=Y;d-=l;u.i++}else{u.x+=(X-u.x)*d/l;u.y+=(Y-u.y)*d/l;d=0}}
+    if(u.i>=u.p.length){arrive(w,u);u.dead=1;u.home=1}}
+  for(const s of w.shots){if(s.t!==null){s.t-=dt;continue}if(s.u.home||s.u.dead){s.t=0;continue}
+    const p=where(s.u),l=Math.hypot(p.x-s.x,p.y-s.y),m=SHOT*dt;
+    if(l<=m+2){s.x=p.x;s.y=p.y;s.t=.25;if(s.hit)s.u.dead=1}else{s.x+=(p.x-s.x)*m/l;s.y+=(p.y-s.y)*m/l}}
+  w.shots=w.shots.filter(s=>s.t===null||s.t>0);for(const f of w.puffs)f.t-=dt;w.puffs=w.puffs.filter(f=>f.t>0);w.us=w.us.filter(u=>!u.dead);
+  for(const o of w.ai){w.think[o]=(w.think[o]??DIFF[w.diff].every*(1+rnd()))-dt;if(w.think[o]<=0){w.think[o]=DIFF[w.diff].every*(.7+rnd()*.6);think(w,o,DIFF[w.diff],rnd)}}
+  const alive=o=>w.ns.some(n=>n.o===o)||w.us.some(u=>u.o===o);
+  if(!alive(1))w.over=-1;else if(![2,3,4].some(alive))w.over=1;
+}
+// Computer colony: defend, then attack the best value target it can beat, then grow
+function think(w,o,D,rnd){
+  const mine=w.ns.filter(n=>n.o===o);if(!mine.length)return;
+  if(w.cd[o]&&D.spray){const air=w.us.filter(u=>u.k!=='u'&&u.wait<=0),foe=air.filter(u=>u.o!==o),rd=P=>ready(w,o,P);
+    if(rd('spray')&&foe.length>=D.spray){let best=null;for(const a of foe){const p=where(a);let v=0;for(const u of air){const q=where(u);if(Math.hypot(q.x-p.x,q.y-p.y)<SPRAY*.85)v+=u.o===o?-2:1}if(!best||v>best.v)best={v,p}}
+      if(best.v>=D.spray){usePow(w,o,'spray',best.p.x,best.p.y);return}}
+    if(rd('rain')&&foe.filter(u=>u.k==='f').length>=D.spray*.6){usePow(w,o,'rain');return}
+    if(rd('scent')&&air.filter(u=>u.o===o).length>=D.spray){usePow(w,o,'scent');return}
+    if(rd('honey')){const n=mine.filter(n=>TYPE[n.t].make).sort((a,b)=>b.l-a.l||tot(a)-tot(b))[0];if(n&&usePow(w,o,'honey',n))return}}
+  const power=(a,b)=>((w.walk[a.i][b.i]?a.g:0)+a.f*FLY+a.u)*strong(w,o),dist=(a,b)=>{const s=Math.hypot(a.x-b.x,a.y-b.y);return a.u>a.g&&a.u>a.f?s*SPEED.g/SPEED.u:a.f>a.g||!w.walk[a.i][b.i]?s*.6:len(w.walk[a.i][b.i])};
+  const danger=n=>w.us.filter(u=>u.to===n.i&&u.o!==n.o).reduce((s,u)=>s+(u.k==='f'?FLY:1)*strong(w,u.o),0)-tot(n)*tough(w,n)-w.us.filter(u=>u.to===n.i&&u.o===n.o).length;
+  const hurt=mine.filter(n=>danger(n)>0).sort((a,b)=>danger(b)-danger(a))[0];
+  if(hurt){const h=mine.filter(n=>n!==hurt&&danger(n)<-6&&tot(n)>6).sort((a,b)=>dist(a,hurt)-dist(b,hurt))[0];if(h){send(w,h,hurt,.6);return}}
+  const safe=mine.filter(n=>danger(n)<-3);let best=null;
+  for(const b of w.ns)if(b.o!==o){
+    const coming=w.us.filter(u=>u.to===b.i&&u.o===o).reduce((s,u)=>s+(u.k==='f'?FLY:1)*strong(w,o),0),src=safe.filter(a=>power(a,b)>3).sort((x,y)=>dist(x,b)-dist(y,b)).slice(0,4);let sum=0;const use=[];
+    for(const a of src){const wait=dist(a,b)/SPEED.g,make=b.o&&TYPE[b.t].make?Math.min(Math.max(0,capOf(b)-tot(b)),TYPE[b.t].make[b.l-1]*wait):0,need=(tot(b)+make+1)*tough(w,b)*D.margin-coming;if(need<=0)break;use.push(a);sum+=power(a,b)*D.share;
+      if(sum>=need){const v=({hill:1.2,wing:1.2,leaf:.9,post:.6}[b.t]+(b.o?.35:0)+b.l*.15)/(need+dist(a,b)/9+6)*(.9+rnd()*.2);if(!best||v>best.v)best={v,use:[...use],b};break}}}
+  const grow=safe.filter(n=>canUp(n)&&w.L.up&&tot(n)>UP[n.l]*1.5).sort((a,b)=>tot(b)-tot(a))[0];
+  if(grow&&(!best||rnd()<.35)){upgrade(grow);return}
+  if(best){best.use.forEach(a=>send(w,a,best.b,D.share));return}
+  const full=safe.find(n=>tot(n)>=capOf(n)*.95),foe=w.ns.filter(n=>n.o!==o);
+  if(full&&mine.length>1&&foe.length){const front=n=>Math.min(...foe.map(f=>Math.hypot(f.x-n.x,f.y-n.y))),t=[...mine].sort((a,b)=>front(a)-front(b))[0];if(t!==full)send(w,full,t,.6)}
+}
+</script>
+<script id="music">
+// Three cozy loops built from modelled instruments. Plain JS, runs in a browser or Node.
+// makeSong(style, sampleRate) -> {L, R} : one seamless loop, ready for an AudioBuffer.
+function makeSong(style, sr) {
+  let seed = 12345;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+
+  // ---------- small DSP helpers ----------
+  function biquad(x, type, f, q = 0.707, gainDb = 0) {
+    const w = 2 * Math.PI * f / sr, cs = Math.cos(w), sn = Math.sin(w), al = sn / (2 * q), A = 10 ** (gainDb / 40);
+    let b0, b1, b2, a0, a1, a2;
+    if (type === 'lp') { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = b0; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+    else if (type === 'hp') { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = b0; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+    else if (type === 'bp') { b0 = al; b1 = 0; b2 = -al; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+    else { b0 = 1 + al * A; b1 = -2 * cs; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * cs; a2 = 1 - al / A; } // peak
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+    for (let i = 0; i < x.length; i++) {
+      const y = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
+      x2 = x1; x1 = x[i]; y2 = y1; y1 = y; x[i] = y;
+    }
+    return x;
+  }
+  const cache = {};
+  const memo = (key, make) => cache[key] || (cache[key] = make());
+
+  // ---------- instruments ----------
+  // Plucked nylon string (Karplus-Strong with fractional tuning, soft thumb, small wooden body)
+  const guitar = m => memo('g' + m, () => {
+    const f = hz(m), T60 = 2.6 * (110 / f) ** 0.35 + 0.6, N = Math.floor(sr * Math.min(4, T60 * 1.1));
+    const P = sr / f, Nd = Math.floor(P - 0.5 - 1e-3), fr = P - 0.5 - Nd, C = (1 - fr) / (1 + fr);
+    const g = 10 ** (-3 / (T60 * f)), buf = new Float32Array(Nd);
+    for (let i = 0; i < Nd; i++) buf[i] = rnd() * 2 - 1;
+    for (let p = 0; p < 5; p++) for (let i = 1; i < Nd; i++) buf[i] = 0.5 * buf[i] + 0.5 * buf[i - 1];
+    const pos = Math.max(1, Math.round(Nd * 0.14)), ex = Float32Array.from(buf, (v, i) => v - (i >= pos ? buf[i - pos] : 0));
+    let mean = 0; for (const v of ex) mean += v / Nd; let pk = 0; for (let i = 0; i < Nd; i++) { buf[i] = ex[i] - mean; pk = Math.max(pk, Math.abs(buf[i])); }
+    for (let i = 0; i < Nd; i++) buf[i] /= pk;
+    const out = new Float32Array(N); let idx = 0, prev = 0, ax = 0, ay = 0;
+    for (let i = 0; i < N; i++) {
+      const x = buf[idx]; out[i] = x;
+      const lp = (x + prev) * 0.5 * g; prev = x;
+      const y = C * lp + ax - C * ay; ax = lp; ay = y; buf[idx] = y; idx = idx + 1 === Nd ? 0 : idx + 1;
+    }
+    biquad(out, 'pk', 210, 1.6, 4); biquad(out, 'pk', 110, 1.4, 3); biquad(out, 'lp', 2600, 0.55);
+    for (let i = 0; i < 64 && i < N; i++) out[i] *= i / 64;
+    return out;
+  });
+  // Felt piano: stretched partials, two strings per note, double decay, felt-softened top
+  const piano = m => memo('p' + m, () => {
+    const f = hz(m), T = 1.6 * (262 / f) ** 0.5 + 0.8, N = Math.floor(sr * Math.min(5, T * 1.6)), out = new Float32Array(N), B = 0.00035;
+    for (let k = 1; k <= 9; k++) {
+      const fk = k * f * Math.sqrt(1 + B * k * k); if (fk > sr * 0.42) break;
+      const a = k ** -1.15 * Math.exp(-0.32 * (k - 1)), Tk = T / (1 + 0.45 * (k - 1));
+      for (const [d, amp] of [[1, 1], [1.0007, 0.7]]) {
+        const w = 2 * Math.PI * fk * d / sr, ph = rnd() * 6.283;
+        for (let i = 0; i < N; i++) { const t = i / sr; out[i] += amp * a * Math.sin(w * i + ph) * (0.6 * Math.exp(-t / (Tk * 0.22)) + 0.4 * Math.exp(-t / Tk)); }
+      }
+    }
+    const att = Math.floor(sr * 0.006); for (let i = 0; i < att; i++) out[i] *= i / att;
+    const th = Math.floor(sr * 0.02); for (let i = 0; i < th; i++) out[i] += (rnd() * 2 - 1) * 0.08 * (1 - i / th);
+    biquad(out, 'lp', Math.min(5000, 1400 + f * 2.2), 0.6);
+    return out;
+  });
+  // Mellow electric piano: soft FM, decaying brightness, a faint tine
+  const epiano = m => memo('e' + m, () => {
+    const f = hz(m), N = Math.floor(sr * 3.2), out = new Float32Array(N), w = 2 * Math.PI * f / sr;
+    for (let i = 0; i < N; i++) {
+      const t = i / sr, I = 1.3 * Math.exp(-t / 0.22) + 0.18;
+      out[i] = Math.sin(w * i + I * Math.sin(w * i)) * Math.exp(-t / 1.6) * Math.min(1, t / 0.003)
+        + 0.05 * Math.sin(w * 7 * i) * Math.exp(-t / 0.04);
+    }
+    biquad(out, 'lp', 2600, 0.6);
+    return out;
+  });
+  const bass = (m, len) => memo('b' + m + '_' + len.toFixed(2), () => {
+    const f = hz(m), N = Math.floor(sr * (len + 0.15)), out = new Float32Array(N), w = 2 * Math.PI * f / sr;
+    for (let i = 0; i < N; i++) { const t = i / sr, e = Math.min(1, t / 0.008) * Math.exp(-t / 1.2) * (t > len ? Math.max(0, 1 - (t - len) / 0.15) : 1); out[i] = Math.tanh(1.5 * (Math.sin(w * i) + 0.25 * Math.sin(2 * w * i))) * e; }
+    return biquad(out, 'lp', 500, 0.7);
+  });
+  const kick = () => memo('k', () => {
+    const N = Math.floor(sr * 0.4), out = new Float32Array(N); let ph = 0;
+    for (let i = 0; i < N; i++) { const t = i / sr; ph += 2 * Math.PI * (48 + 62 * Math.exp(-t / 0.035)) / sr; out[i] = Math.tanh(1.4 * Math.sin(ph)) * Math.exp(-t / 0.22); }
+    return out;
+  });
+  const noiseHit = (key, len, dec, type, f, q) => memo(key, () => {
+    const N = Math.floor(sr * len), out = new Float32Array(N);
+    for (let i = 0; i < N; i++) { const t = i / sr; out[i] = (rnd() * 2 - 1) * Math.exp(-t / dec) * Math.min(1, t / 0.004); }
+    return biquad(out, type, f, q);
+  });
+
+  // Warm analogue pad: three detuned saws, slow attack, soft low-pass
+  const pad = m => memo('a' + m, () => {
+    const f = hz(m), N = Math.floor(sr * 4.4), out = new Float32Array(N);
+    for (const d of [-0.08, 0, 0.07]) { const w = f * 2 ** (d / 12) / sr; let ph = rnd(); for (let i = 0; i < N; i++) { ph += w; ph -= Math.floor(ph); out[i] += (ph * 2 - 1) / 3; } }
+    for (let i = 0; i < N; i++) { const t = i / sr; out[i] *= Math.min(1, t / 0.7) * Math.min(1, (4.4 - t) / 0.9); }
+    biquad(out, 'lp', 1500, 0.7); return biquad(out, 'lp', 1900, 0.6);
+  });
+  // ---------- songs ----------
+  const SONGS = {
+    guitar: { bpm: 80, bars: 8, wet: 0.2, make(ev, beat) {
+      const V = [[43, 47, 50, 55, 59, 67], [42, 50, 57, 62, 66], [40, 47, 52, 55, 59, 64], [48, 52, 55, 60, 64, 67], [43, 47, 50, 55, 59, 62], [50, 57, 62, 66, 69], [48, 52, 55, 60, 64], [50, 57, 62, 66, 72]];
+      V.forEach((v, b) => {
+        const bs = v[0], alt = v[1] < bs + 5 ? v[2] : v[1], tr = v.slice(-3), seq = [[bs, tr[2]], [tr[0]], [alt], [tr[1]], [bs], [tr[0]], [alt, tr[2]], [tr[1]]];
+        seq.forEach((ns, e) => ns.forEach(m => ev.push({ i: guitar, m, t: (b * 4 + e / 2) * beat, v: m < 52 ? 0.75 : m === tr[2] ? 0.62 : 0.45, pan: m < 52 ? -0.15 : 0.2 })));
+      });
+    } },
+    piano: { bpm: 66, bars: 8, wet: 0.32, make(ev, beat) {
+      const LH = [[48, 55, 64], [47, 55, 62], [45, 52, 60], [41, 48, 57], [48, 55, 64], [43, 50, 59], [41, 48, 57], [43, 50, 59]];
+      const RH = [[[76, 0, 2], [74, 2, 1], [72, 3, 1]], [[74, 0, 3], [71, 3, 1]], [[72, 0, 2], [76, 2, 1], [79, 3, 1]], [[77, 0, 3], [76, 3, 1]],
+        [[76, 0, 1.5], [79, 1.5, 0.5], [79, 2, 1], [76, 3, 1]], [[74, 0, 3], [71, 3, 1]], [[72, 0, 1], [74, 1, 1], [76, 2, 2]], [[74, 0, 4]]];
+      LH.forEach((c, b) => [0, 1, 2, 1, 3, 1, 2, 1].forEach((k, e) => ev.push({ i: piano, m: k === 3 ? c[0] + 12 : c[k], t: (b * 4 + e / 2) * beat, v: e ? 0.28 : 0.42, pan: -0.25, hold: 1.4 * beat })));
+      RH.forEach((ns, b) => ns.forEach(([m, s, l]) => ev.push({ i: piano, m, t: (b * 4 + s) * beat, v: 0.55, pan: 0.2, hold: l * beat })));
+    } },
+    film: { bpm: 88, bars: 8, wet: 0.34, make(ev, beat) {
+      const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], RT = [45, 41, 36, 43];
+      const MEL = [[[76, 0, 1.5], [74, 1.5, 0.5], [72, 2, 2]], [[72, 0, 1], [69, 1, 1], [72, 2, 2]], [[67, 0, 1.5], [69, 1.5, 0.5], [71, 2, 1], [72, 3, 1]], [[74, 0, 3], [71, 3, 1]]];
+      for (let b = 0; b < 8; b++) {
+        const c = CH[b % 4], t0 = b * 4 * beat;
+        c.forEach((m, k) => ev.push({ i: pad, m: m - 12, t: t0, v: 0.2, pan: k % 2 ? 0.4 : -0.4, hold: 4 * beat }));
+        [0, 1, 2, 1, 2, 1, 0, 2].forEach((k, e) => ev.push({ i: piano, m: c[k] + 12, t: t0 + e * beat / 2, v: e % 2 ? 0.24 : 0.34, pan: 0.25, hold: beat }));
+        ev.push({ i: () => bass(RT[b % 4], 3.5 * beat), m: 0, t: t0, v: 0.6, pan: 0 });
+        if (b >= 2) {
+          for (const e of [0, 1.5, 2.5]) ev.push({ i: kick, m: 0, t: t0 + e * beat, v: e ? 0.45 : 0.62, pan: 0 });
+          for (const e of [1, 3]) ev.push({ i: () => noiseHit('s', 0.25, 0.1, 'bp', 1800, 0.8), m: 0, t: t0 + e * beat, v: 0.32, pan: 0.05 });
+          for (let e = 0; e < 8; e++) ev.push({ i: () => noiseHit('h', 0.08, 0.022, 'hp', 7500, 0.7), m: 0, t: t0 + e * beat / 2, v: e % 2 ? 0.08 : 0.13, pan: 0.25 });
+        }
+        if (b >= 4) MEL[b % 4].forEach(([m, s, l]) => ev.push({ i: epiano, m, t: t0 + s * beat, v: 0.38, pan: -0.1, hold: l * beat }));
+      }
+    } },
+    lofi: { bpm: 76, bars: 8, wet: 0.18, vinyl: 1, make(ev, beat) {
+      const sw = e => (Math.floor(e / 2) + (e % 2 ? 0.6 : 0)) * beat / 1;
+      const CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], RT = [41, 40, 38, 36];
+      for (let b = 0; b < 8; b++) {
+        const c = CH[b % 4], t0 = b * 4 * beat;
+        c.forEach((m, k) => { ev.push({ i: epiano, m, t: t0 + k * 0.012, v: 0.32, pan: k % 2 ? 0.3 : -0.3, hold: 2.6 * beat }); ev.push({ i: epiano, m, t: t0 + sw(5), v: 0.18, pan: k % 2 ? -0.2 : 0.2, hold: 0.8 * beat }); });
+        ev.push({ i: () => bass(RT[b % 4], 1.6 * beat), m: 0, t: t0, v: 0.55, pan: 0 }, { i: () => bass(RT[b % 4] + 7, 0.45 * beat), m: 0, t: t0 + sw(5), v: 0.4, pan: 0 });
+        for (const e of [0, 3, 4]) ev.push({ i: kick, m: 0, t: t0 + sw(e), v: e ? 0.5 : 0.62, pan: 0 });
+        for (const e of [2, 6]) ev.push({ i: () => noiseHit('s', 0.25, 0.09, 'bp', 1900, 0.8), m: 0, t: t0 + sw(e), v: 0.3, pan: 0.05 });
+        for (let e = 0; e < 8; e++) ev.push({ i: () => noiseHit('h', 0.08, 0.022, 'hp', 7500, 0.7), m: 0, t: t0 + sw(e), v: e % 2 ? 0.09 : 0.14, pan: 0.25 });
+        if (b >= 4) [[76, 0], [74, 3], [72, 4], [69, 6]].forEach(([m, e]) => ev.push({ i: epiano, m: m + (b % 4 === 3 ? -2 : 0), t: t0 + sw(e), v: 0.26, pan: 0.1, hold: beat }));
+      }
+    } }
+  };
+
+  // ---------- mix two passes, keep the second so tails and reverb wrap seamlessly ----------
+  const S = SONGS[style], beat = 60 / S.bpm, N = Math.round(S.bars * 4 * beat * sr), M = 2 * N;
+  const L = new Float32Array(M), R = new Float32Array(M), ev = [];
+  S.make(ev, beat);
+  for (const pass of [0, 1]) for (const e of ev) {
+    const buf = e.i(e.m), t = e.t + pass * N / sr + (e.i === guitar || e.i === piano || e.i === epiano ? rnd() * 0.014 : 0);
+    const v = e.v * (0.9 + rnd() * 0.2), gl = v * Math.cos((e.pan + 1) * Math.PI / 4), gr = v * Math.sin((e.pan + 1) * Math.PI / 4);
+    const i0 = Math.max(0, Math.round(t * sr)), hold = e.hold ? Math.round((e.hold + 0.12) * sr) : Infinity, rel = Math.round(0.35 * sr);
+    for (let i = 0; i < buf.length && i0 + i < M; i++) {
+      const fade = i < hold ? 1 : Math.max(0, 1 - (i - hold) / rel); if (!fade) break;
+      L[i0 + i] += buf[i] * gl * fade; R[i0 + i] += buf[i] * gr * fade;
+    }
+  }
+  if (S.vinyl) for (let i = 0; i < M; i++) { const h = (rnd() * 2 - 1) * 0.004; L[i] += h; R[i] += h; if (rnd() < 0.00025) { const c = (rnd() - 0.5) * 0.12; L[i] += c; R[i] += c * 0.7; } }
+  // Freeverb-style room
+  const sc = sr / 44100, CB = [1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617], AP = [556, 441, 341, 225];
+  const wet = (inp, spread) => {
+    const out = new Float32Array(M), combs = CB.map(n => ({ b: new Float32Array(Math.round((n + spread) * sc)), i: 0, s: 0 })), aps = AP.map(n => ({ b: new Float32Array(Math.round((n + spread) * sc)), i: 0 }));
+    for (let k = 0; k < M; k++) {
+      const x = inp[k] * 0.015; let y = 0;
+      for (const c of combs) { const o = c.b[c.i]; c.s = o * 0.7 + c.s * 0.3; c.b[c.i] = x + c.s * 0.84; c.i = c.i + 1 === c.b.length ? 0 : c.i + 1; y += o; }
+      for (const a of aps) { const o = a.b[a.i]; a.b[a.i] = y + o * 0.5; a.i = a.i + 1 === a.b.length ? 0 : a.i + 1; y = o - y; }
+      out[k] = y;
+    }
+    return out;
+  };
+  const mono = Float32Array.from(L, (v, i) => v + R[i]), wl = wet(mono, 0), wr = wet(mono, 23);
+  const oL = new Float32Array(N), oR = new Float32Array(N);
+  let sum = 0;
+  for (let i = 0; i < N; i++) { oL[i] = L[N + i] + wl[N + i] * S.wet * 3; oR[i] = R[N + i] + wr[N + i] * S.wet * 3; sum += oL[i] ** 2 + oR[i] ** 2; }
+  biquad(oL, 'hp', 35); biquad(oR, 'hp', 35);
+  // level every song to the same quiet loudness, then soften peaks
+  const g = 0.1 / Math.sqrt(sum / (2 * N));
+  for (let i = 0; i < N; i++) { oL[i] = Math.tanh(oL[i] * g * 1.4) / 1.4; oR[i] = Math.tanh(oR[i] * g * 1.4) / 1.4; }
+  return { L: oL, R: oR };
+}
+</script>
+<script>{
+// TEST: all gardens and story chapters open. Set to false before the Google Play release
+const OPEN_ALL=true;
+const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),KEY='hill-and-wing';
+const COL=['#efe3cf','#d52b1e','#24346e','#ffc91f','#8b3fc9'],DARK=['#8a7a62','#7d0f08','#0e1738','#7a5800','#4a1476'];
+let P={won:0,diff:'Relaxed',music:true,lang:null,seen:false,stars:[]},w,mode='home',paused=false,share=.5,sel=-1,drag=null,ptr=null,bg=null,V={s:1,x:0,y:0,d:1},last=0,ui=0,clock=0;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){P.won=Math.max(0,Math.min(LV.length,d.won|0));if(DIFF[d.diff])P.diff=d.diff;if(typeof d.music==='boolean')P.music=d.music;if(d.lang==='en'||d.lang==='de')P.lang=d.lang;if(d.seen===true)P.seen=true;if(Array.isArray(d.stars))P.stars=d.stars.slice(0,LV.length).map(v=>Math.max(0,Math.min(3,v|0)))}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+// ---------- languages: English and German, chosen on first start, changeable under Help ----------
+const TX={en:{sub:'Take every nest in the garden.',cols:'Ant colonies',help:'Help',menu:'Menu',pause:'Pause',resume:'Resume',paused:'Paused. You can still give orders.',up:'Upgrade',ants:' ants',top:'Top level',lvl:', level ',noWay:'Ground ants cannot get there. Change this nest into a wing nest or a burrow.',few:'Not enough ants to send.',garden:'Garden',pw:{spray:'Spray',rain:'Rain',honey:'Honey',scent:'Scent'},pn:{spray:'ant spray',rain:'rain',honey:'honeydew',scent:'scent trail'},
+  pd:{spray:'Tap the lawn: every ant above ground in the cloud falls, yours too.',rain:'Rival flying ants must land for 8 seconds.',honey:'Tap one of your nests: for 20 seconds it makes ants twice as fast and holds 50% more.',scent:'All your ants walk and fly 50% faster for 15 seconds.'},
+  hint:{spray:'Tap the lawn where you want to spray. Every ant above ground in the cloud falls, yours too.',honey:'Tap one of your nests that makes ants.'},pick:'Choose your skill',starsHint:'Stars: Relaxed 1, Normal 2, Hard 3',readyIn:n=>`Ready in ${n} s.`,send:'Send',sendShare:'Send share',tapMap:'Tap a garden on the map to play. Scrolls are story chapters.',map:'Garden map',story:'Story',skip:'Skip',nextS:'Next',playS:'Play',doneS:'Done',scenes:'scenes',lockS:n=>`Unlocks after garden ${n}`,newCh:'New chapter: ',pickSub:'You can use it once in this garden. Each rival colony has a skill too.',foeUse:n=>`A rival colony used ${n}.`,
+  cost:'Buttons below cost ants.',music:'Music',lang:'Language: English',
+  diff:{Relaxed:'Relaxed',Normal:'Normal',Hard:'Hard'},
+  helpT:'<h2>How to play</h2><p>Drag from your red nest to another nest to send ants. Drag across several of your nests to send from all of them.</p><p><b>Ground ants</b> are strong, but they walk around water and stones.</p><p><b>Flying ants</b> are fast and cross everything. They fight at 70% strength.</p><p><b>Underground ants</b> are slow, but dig straight under everything. Thorn posts cannot hit them.</p><p>Ants you send to your own nest become the kind that nest makes.</p><p>Tap your own nest to upgrade it or change it. A leaf garden makes all your ants 20% faster and stronger. Pause whenever you like and give orders in peace.</p><p><b>Skills</b>: from garden 2 on, four skills sit in a row at the bottom of the garden: scent trail, honeydew, rain and ant spray. Each one fills up over time and can be used again and again. The stronger the skill, the longer it takes. Your rivals have them too.</p>',
+  ok:'Got it',pausedBattle:'The battle is paused.',keep:'Keep playing',restart:'Start this garden again',how:'How to play',other:'Choose another garden',
+  won:'The garden is yours',wonAll:'The whole lawn is yours',took:(n,t)=>`You took ${n} in ${t}.`,next:'Next garden: ',again:'Play again',choose:'Choose a garden',lost:'Your last nest fell',lostTip:'Take the weakest empty nests first, and upgrade at the back.',retry:'Try again'},
+ de:{sub:'Erobere jedes Nest im Garten.',cols:'Ameisenkolonien',help:'Hilfe',menu:'Menü',pause:'Pause',resume:'Weiter',paused:'Pausiert. Du kannst trotzdem Befehle geben.',up:'Ausbauen',ants:' Ameisen',top:'Höchste Stufe',lvl:', Stufe ',noWay:'Bodenameisen kommen da nicht hin. Mach aus diesem Nest ein Flugnest oder einen Bau.',few:'Nicht genug Ameisen zum Schicken.',garden:'Garten',pw:{spray:'Spray',rain:'Regen',honey:'Honig',scent:'Duft'},pn:{spray:'Ameisenspray',rain:'Regen',honey:'Honigtau',scent:'Duftspur'},
+  pd:{spray:'Tippe auf den Rasen: Alle Ameisen über der Erde in der Wolke fallen, auch deine.',rain:'Fremde Flugameisen müssen 8 Sekunden lang landen.',honey:'Tippe auf eines deiner Nester: 20 Sekunden lang macht es doppelt so schnell Ameisen und fasst 50 % mehr.',scent:'Alle deine Ameisen sind 15 Sekunden lang 50 % schneller.'},
+  hint:{spray:'Tippe auf den Rasen, wo du sprühen willst. Alle Ameisen über der Erde in der Wolke fallen, auch deine.',honey:'Tippe auf eines deiner Nester, das Ameisen macht.'},pick:'Wähle deine Fähigkeit',starsHint:'Sterne: Entspannt 1, Normal 2, Schwer 3',readyIn:n=>`Bereit in ${n} s.`,send:'Senden',sendShare:'Anteil senden',tapMap:'Tippe auf einen Garten auf der Karte. Schriftrollen sind Story-Kapitel.',map:'Gartenkarte',story:'Story',skip:'Überspringen',nextS:'Weiter',playS:'Spielen',doneS:'Fertig',scenes:'Szenen',lockS:n=>`Wird nach Garten ${n} freigeschaltet`,newCh:'Neues Kapitel: ',pickSub:'Du kannst sie in diesem Garten einmal einsetzen. Jede gegnerische Kolonie hat auch eine.',foeUse:n=>`Eine gegnerische Kolonie hat ${n} eingesetzt.`,
+  cost:'Knöpfe unten kosten Ameisen.',music:'Musik',lang:'Sprache: Deutsch',
+  diff:{Relaxed:'Entspannt',Normal:'Normal',Hard:'Schwer'},
+  helpT:'<h2>So wird gespielt</h2><p>Ziehe von deinem roten Nest zu einem anderen Nest, um Ameisen zu schicken. Ziehe über mehrere deiner Nester, um aus allen zu schicken.</p><p><b>Bodenameisen</b> sind stark, laufen aber um Wasser und Steine herum.</p><p><b>Flugameisen</b> sind schnell und fliegen über alles. Sie kämpfen mit 70 % Kraft.</p><p><b>Untergrundameisen</b> sind langsam, graben aber geradeaus unter allem durch. Dornenposten treffen sie nicht.</p><p>Ameisen, die du in dein eigenes Nest schickst, werden zu der Art, die dieses Nest macht.</p><p>Tippe auf dein eigenes Nest, um es auszubauen oder umzubauen. Ein Blattgarten macht alle deine Ameisen 20 % schneller und stärker. Pausiere, wann immer du willst, und gib in Ruhe Befehle.</p><p><b>Fähigkeiten</b>: Ab Garten 2 stehen vier Fähigkeiten in einer Reihe unten im Garten: Duftspur, Honigtau, Regen und Ameisenspray. Jede lädt sich mit der Zeit auf und ist danach immer wieder einsetzbar. Je stärker die Fähigkeit, desto länger dauert es. Deine Gegner haben sie auch.</p>',
+  ok:'Verstanden',pausedBattle:'Die Schlacht ist pausiert.',keep:'Weiterspielen',restart:'Diesen Garten neu starten',how:'So wird gespielt',other:'Anderen Garten wählen',
+  won:'Der Garten gehört dir',wonAll:'Der ganze Rasen gehört dir',took:(n,t)=>`Du hast ${n} in ${t} erobert.`,next:'Nächster Garten: ',again:'Nochmal spielen',choose:'Garten wählen',lost:'Dein letztes Nest ist gefallen',lostTip:'Nimm zuerst die schwächsten leeren Nester und baue hinten aus.',retry:'Nochmal versuchen'}};
+const DE_T={hill:['Ameisenhügel','Macht Bodenameisen. Stark, aber sie laufen um Wasser und Steine herum.'],wing:['Flugnest','Macht Flugameisen. Schnell und fliegen über alles, kämpfen aber nur mit 70 %.'],burrow:['Bau','Macht Untergrundameisen. Langsam, aber sie graben unter allem durch. Dornen treffen sie nicht.'],post:['Dornenposten','Spuckt auf feindliche Ameisen in der Nähe. Ameisen darin verteidigen 50 % besser.'],leaf:['Blattgarten','Jeder Blattgarten macht alle deine Ameisen 20 % schneller und stärker.']};
+const DE_L=[['Erste Schritte','Ziehe von deinem roten Nest zu einem anderen Nest.'],['Größere Hügel','Tippe auf dein eigenes Nest, um es auszubauen oder zu ändern, was es macht. Beides kostet Ameisen.'],['Flügel','Flugameisen überqueren Wasser. Bodenameisen nehmen die Zweigbrücke.'],['Die Insel','Nur Flugameisen erreichen die Insel im Teich.'],['Dornen','Dornenposten spucken auf Ameisen in der Nähe und verteidigen 50 % besser. Flugameisen weichen oft aus.'],['Untergrund','Baue machen Untergrundameisen. Sie graben direkt unter Wasser durch, und Dornen treffen sie nicht.'],['Blattschneider','Jeder Blattgarten macht alle deine Ameisen 20 % schneller und stärker.'],['Zwei Rivalen','Die blaue und die gelbe Kolonie kämpfen auch gegeneinander.'],['Zwei Bäche','Zwei Brücken, und Flügel für alles andere.'],['Der ganze Rasen','Drei feindliche Kolonien. Halte eine Ecke, dann breite dich aus.']];
+const de=()=>P.lang==='de',tx=k=>TX[de()?'de':'en'][k];
+const tn=t=>de()?DE_T[t][0]:TYPE[t].n,td=t=>de()?DE_T[t][1]:TYPE[t].d,ln=k=>de()?DE_L[k][0]:LV[k].n,lt=k=>de()?DE_L[k][1]:LV[k].tip;
+
+// ---------- music: an original lofi loop, built once in a background worker, then looped quietly ----------
+const mkPlayer=(STY,VOL)=>{let A=null,g=null,src=null,buf=null,busy=false,on=false;const SR=32000;
+  function play(){if(!A||!on)return;if(!src&&buf){src=A.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);src.start()}if(src){g.gain.cancelScheduledValues(A.currentTime);g.gain.setTargetAtTime(VOL,A.currentTime,.8)}}
+  function got(r){buf=A.createBuffer(2,r.L.length,SR);buf.copyToChannel(r.L,0);buf.copyToChannel(r.R,1);$('mus').dataset.ready='1';play()}
+  function load(){if(busy)return;busy=true;const local=()=>setTimeout(()=>got(makeSong(STY,SR)),30);
+    try{const wk=new Worker(URL.createObjectURL(new Blob([makeSong.toString()+';onmessage=e=>{const r=makeSong("'+STY+'",e.data);postMessage(r,[r.L.buffer,r.R.buffer])}'],{type:'text/javascript'})));
+      wk.onmessage=e=>{wk.terminate();got(e.data)};wk.onerror=e=>{e.preventDefault();wk.terminate();local()};wk.postMessage(SR)}catch(e){local()}}
+  return{get on(){return on},start(){try{if(!A){A=new (window.AudioContext||window.webkitAudioContext)();g=A.createGain();g.gain.value=0;g.connect(A.destination)}A.resume();on=true;buf?play():load()}catch(e){}},
+    stop(){if(!A)return;on=false;g.gain.cancelScheduledValues(A.currentTime);g.gain.setTargetAtTime(0,A.currentTime,.25);setTimeout(()=>{if(!on&&src){src.stop();src.disconnect();src=null;A.suspend()}},1500)},
+    hide(h){if(!A||!on)return;h?A.suspend():A.resume()}}};
+const Music=mkPlayer('lofi',.5),Film=mkPlayer('film',.75);   // calm loop for the garden, a bigger theme for the story films
+const NOTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.5l11-2.5v11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="3.2" ry="2.6" fill="currentColor"/><ellipse cx="17.6" cy="14.6" rx="3.2" ry="2.6" fill="currentColor"/>';
+const musBtn=()=>{$('mus').innerHTML=NOTE+(P.music?'':'<path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>')+'</svg>';$('mus').classList.toggle('off',!P.music);$('mus').setAttribute('aria-pressed',P.music);$('mus').setAttribute('aria-label',tx('music'))};
+// full screen for testing in a browser (the Android app is full screen already)
+{const fsOK=document.fullscreenEnabled||document.webkitFullscreenEnabled,inApp=!!window.Capacitor?.isNativePlatform?.();if(fsOK&&!inApp)$('fs').classList.remove('hide');
+  const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+  $('fs').onclick=async()=>{try{if(isFs())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement,{navigationUI:'hide'})}catch(e){$('fs').classList.add('hide')}};
+  document.addEventListener('fullscreenchange',()=>$('fs').classList.toggle('on',isFs()))}
+$('mus').onclick=()=>{P.music=!P.music;save();const pl=mode==='story'?Film:Music;P.music?pl.start():(Music.stop(),Film.stop());musBtn()};
+const kick=e=>{if(e.target.closest&&e.target.closest('#mus'))return;const pl=mode==='story'?Film:Music;if(P.music&&!pl.on)pl.start();if(pl.on||!P.music){document.removeEventListener('pointerdown',kick);document.removeEventListener('keydown',kick)}};
+document.addEventListener('pointerdown',kick);document.addEventListener('keydown',kick);
+const html=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
+const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fill()};
+
+// ---------- garden ----------
+// ---------- garden map: a hand-drawn plan of the garden, one stop per garden ----------
+const STOPS=[[72,452],[168,420],[272,440],[300,352],[196,318],[92,296],[66,200],[166,170],[278,186],[196,76]];
+const STARS_OF={Relaxed:1,Normal:2,Hard:3},starsOf=i=>Math.max(P.stars[i]||0,i<P.won?1:0),open_=i=>OPEN_ALL||i<=P.won;
+const scrollAt=F=>{const s=STOPS[F.need-1];return[s[0]+(s[0]>180?-34:34),s[1]-22]};
+// Landscape: the garden is turned a quarter so it fills the wide screen; numbers and stars stay upright
+let ROT=0;
+const setV=g=>ROT?g.setTransform(0,-V.s,V.s,0,V.x,V.y+V.s*MW):g.setTransform(V.s,0,0,V.s,V.x,V.y);
+const upright=(g,x,y)=>{g.translate(x,y);if(ROT)g.rotate(Math.PI/2)}, UPW=()=>ROT?[1,0]:[0,-1], RIGHTW=()=>ROT?[0,1]:[1,0];
+function sizeCanvas(){const r=$('wrap').getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);if(!r.width||!r.height)return null;ROT=r.width>r.height*1.15?1:0;
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);const W2=ROT?MH:MW,H2=ROT?MW:MH,s=Math.min(r.width/W2,r.height/H2);V={s:s*d,x:(r.width-W2*s)/2*d,y:(r.height-H2*s)/2*d,d};
+  bg=document.createElement('canvas');bg.width=cv.width;bg.height=cv.height;return bg.getContext('2d')}
+function paintMap(){const g=sizeCanvas();if(!g)return;let q=4242;const R=()=>(q=q*16807%2147483647)/2147483647,INK='#5b4026';
+  g.fillStyle='#e6d0a2';g.fillRect(0,0,bg.width,bg.height);setV(g);
+  for(let i=0;i<60;i++)ell(g,R()*560-100,R()*640-70,20+R()*60,14+R()*40,i%2?'#d6bb8644':'#f2e2bc55',R()*3);
+  g.strokeStyle='#b8996433';g.lineWidth=.6;for(let i=0;i<500;i++){const x=R()*560-100,y=R()*640-70;g.beginPath();g.moveTo(x,y);g.lineTo(x+R()*6-3,y+R()*3);g.stroke()}
+  const curve=(pts,lw,col,dash)=>{g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(dash||[]);g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(...pts[0]);for(let i=1;i<pts.length-1;i++){const m=[(pts[i][0]+pts[i+1][0])/2,(pts[i][1]+pts[i+1][1])/2];g.quadraticCurveTo(...pts[i],...m)}g.lineTo(...pts.at(-1));g.stroke();g.setLineDash([])};
+  // stream and pond
+  const ST=[[-60,262],[40,250],[120,262],[200,246],[280,258],[420,244]];curve(ST,30,INK);curve(ST,27,'#a8c4bd');curve(ST,10,'#bfd6cf');
+  ell(g,300,100,50,30,INK);ell(g,300,100,48.5,28.5,'#a8c4bd');ell(g,296,96,30,15,'#bfd6cf');
+  for(let i=0;i<14;i++){const x=40+i*24+R()*10,y=252+R()*10;g.strokeStyle='#7f9e99';g.lineWidth=.9;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+4,y-2,x+8,y);g.stroke()}
+  // path between the stops
+  curve(STOPS,17,'#c9a66e');curve(STOPS,13,'#f4e6c4');curve(STOPS,1.6,'#8a6a3e',[5,6]);
+  // twig bridge where the path crosses the stream
+  for(const o of [-6,0,6]){g.strokeStyle=INK;g.lineWidth=4.6;g.beginPath();g.moveTo(74+o,236);g.lineTo(80+o,276);g.stroke();g.strokeStyle='#b07c48';g.lineWidth=3;g.stroke()}
+  // trees, bushes, stones, leaves: kept off the path and the water
+  const nearPath=(x,y,d)=>STOPS.some((p,i)=>i&&segD(x,y,STOPS[i-1],p)<d),wetM=(x,y)=>Math.abs(y-255)<26||inE(x,y,[300,100,58,38]);
+  const tree=(x0,y0,s)=>{g.save();upright(g,x0,y0);const x=0,y=0;ell(g,x+4*s,y+9*s,13*s,5*s,'#a88d5c55');g.fillStyle='#8a6a3e';g.fillRect(x-1.5*s,y,3*s,8*s);
+    for(const [dx,dy,r] of [[-6,-2,8],[6,-2,8],[0,-9,9],[0,0,8]]){ell(g,x+dx*s,y+dy*s,r*s+1.2,r*s+1.2,INK);}for(const [dx,dy,r] of [[-6,-2,8],[6,-2,8],[0,-9,9],[0,0,8]])ell(g,x+dx*s,y+dy*s,r*s,r*s,'#b5bf86');
+    g.strokeStyle='#8e9a5e';g.lineWidth=.8;for(let k=0;k<5;k++){g.beginPath();g.arc(x+(R()*10-5)*s,y+(R()*10-8)*s,3*s,.3,2.2);g.stroke()}g.restore()};
+  for(let i=0;i<130&&i>=0;i++){const x=R()*400-20,y=R()*540-20;if(nearPath(x,y,30)||wetM(x,y))continue;if(i%5===0)tree(x,y,.8+R()*.6);
+    else if(i%5===1){for(let k=0;k<3;k++){const a=R()*6;ell(g,x+Math.cos(a)*4,y+Math.sin(a)*3,3+R()*2,2.4+R()*1.5,INK);ell(g,x+Math.cos(a)*4,y+Math.sin(a)*3-.6,2.5+R()*1.5,1.9+R(),'#c9bfa8')}}
+    else if(i%5===2){g.save();upright(g,x,y);g.strokeStyle='#6e7a3e';g.lineWidth=.9;for(let k=-2;k<3;k++){g.beginPath();g.moveTo(k*1.6,0);g.quadraticCurveTo(k*2,-4,k*3,-7);g.stroke()}g.restore()}
+    else if(i%5===3){ell(g,x,y,5.5,2.6,INK,R()*3);ell(g,x,y,4.8,2,['#d9a441','#c9772f','#a7b843'][i%3],R()*3)}}
+  // the red hill at the start and a crown at the end
+  ell(g,40,486,16,9,INK);ell(g,40,485,15,8,'#c48f54');ell(g,40,483,6,3,'#5b4026');ell(g,40,496,17,3,'#d52b1e88');
+  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.3,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.62);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#4a2a1077');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height)}
+function star(x,y,r,fill){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R2=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*R2,y+Math.sin(a)*R2)}c.closePath();c.fillStyle=fill?'#ffc91f':'#e6d0a2';c.fill();c.strokeStyle=fill?'#8a5a00':'#a88d5c';c.lineWidth=1;c.stroke()}
+function paintHome(){if(!bg)return;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);setV(c);
+  STOPS.forEach(([x,y],i)=>{const ok=open_(i),won=i<P.won,next=i===P.won,st2=starsOf(i);
+    if(next){c.globalAlpha=.35+.25*Math.sin(clock*3);ell(c,x,y,22,22,'#ffd02e');c.globalAlpha=1}
+    ell(c,x+2,y+4,16,14,'#3b221355');ell(c,x,y,16.5,16.5,'#5b4026');
+    const gr=c.createRadialGradient(x-5,y-6,2,x,y,16);gr.addColorStop(0,ok?(won?'#ffe08a':'#fff0c4'):'#d8ccb4');gr.addColorStop(1,ok?(won?'#d9862a':'#d8a24c'):'#9e907a');ell(c,x,y,15,15,gr);
+    c.save();upright(c,x,y);c.font='800 15px Grandstander,"Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#5b4026';c.strokeText(i+1,0,1);c.fillStyle=ok?'#fff':'#ece3d2';c.fillText(i+1,0,1);
+    for(let k=0;k<3;k++)star((k-1)*12,-22+(k===1?-3:0),5.4,k<st2);c.restore()});
+  for(const F of FILMS)if(F.need){const [x0,y0]=scrollAt(F),ok=OPEN_ALL||P.won>=F.need,x=0,y=0;c.save();upright(c,x0,y0);c.globalAlpha=ok?1:.45;c.fillStyle='#5b4026';c.beginPath();c.roundRect(x-9,y-7,18,14,3);c.fill();c.fillStyle='#fff6dc';c.beginPath();c.roundRect(x-8,y-6,16,12,2);c.fill();
+    c.fillStyle='#d52b1e';c.beginPath();c.moveTo(x-3,y-3.5);c.lineTo(x+4,y);c.lineTo(x-3,y+3.5);c.closePath();c.fill();c.globalAlpha=1;c.restore()}}
+function mapTap(p){const i=STOPS.findIndex(([x,y])=>Math.hypot(x-p.x,y-p.y)<22);if(i>=0){if(open_(i))play(i);return}
+  const f=FILMS.findIndex(F=>F.need&&Math.hypot(scrollAt(F)[0]-p.x,scrollAt(F)[1]-p.y)<14);if(f>=0&&(OPEN_ALL||P.won>=FILMS[f].need))playStory(f)}
+function paintGarden(){if(mode==='home')return paintMap();
+  const g=sizeCanvas();if(!g)return;const L=w.L;
+  g.fillStyle='#8fc143';g.fillRect(0,0,bg.width,bg.height);setV(g);
+  let q=w.k*977+13;const R=()=>(q=q*16807%2147483647)/2147483647;
+  for(let i=0;i<46;i++)ell(g,R()*560-100,R()*620-60,30+R()*50,18+R()*34,i%2?'#9bcb4d55':'#7fb23666',R()*3);
+  g.lineCap='round';const [ux,uy]=UPW(),[rx,ry]=RIGHTW();for(let i=0;i<620;i++){const x=R()*600-120,y=R()*640-70,h=5+R()*6,sw=(R()-.5)*7;g.strokeStyle=['#6fa32c','#a9d75c','#7db238'][i%3];g.lineWidth=1.3;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+rx+ux*h*.6,y+ry+uy*h*.6,x+rx*sw+ux*h,y+ry*sw+uy*h);g.stroke()}
+  // worn paths between nests
+  g.lineJoin='round';w.ns.forEach((a,i)=>w.ns.forEach((b,j)=>{const p=w.walk[i][j];if(j>i&&p&&len(p)<150){g.strokeStyle='#c9ad6a55';g.lineWidth=13;g.beginPath();p.forEach((t,k)=>k?g.lineTo(...t):g.moveTo(...t));g.stroke()}}));
+  const river=(r2,o,col)=>{g.strokeStyle=col;g.lineWidth=r2[1]+o;g.beginPath();r2[0].forEach((t,k)=>k?g.lineTo(...t):(g.moveTo(t[0]-300,t[1]),g.lineTo(...t)));const e=r2[0].at(-1);g.lineTo(e[0]+300,e[1]);g.stroke()};
+  for(const [o,col] of [[10,'#b89455'],[3,'#2e86b5'],[-5,'#49a9d6']]){for(const x of [L.water,L.water2])if(x)river(x,o,col);for(const e of L.pond||[])ell(g,e[0],e[1],e[2]+o/2,e[3]+o/2,col)}
+  g.strokeStyle='#bfe8f7aa';g.lineWidth=2;for(let i=0;i<160;i++){const x=R()*MW,y=R()*MH;if(wet(L,x,y,-6)&&wet(L,x+12,y,-6)){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+6,y-3,x+12,y);g.stroke()}}
+  for(const e of L.land||[]){if((L.pond||[]).some(p=>inE(e[0],e[1],p))){ell(g,e[0],e[1],e[2]+4,e[3]+4,'#b89455');ell(g,e[0],e[1],e[2],e[3],'#8fc143')}
+    else for(const o of [-9,0,9]){g.strokeStyle='#4b2d16';g.lineWidth=10;g.beginPath();g.moveTo(e[0]+o,e[1]-e[3]+3);g.lineTo(e[0]+o+2,e[1]+e[3]-3);g.stroke();g.strokeStyle='#96653a';g.lineWidth=6.5;g.stroke();g.strokeStyle='#c08d58';g.lineWidth=1.5;g.beginPath();g.moveTo(e[0]+o-1.5,e[1]-e[3]+6);g.lineTo(e[0]+o+.5,e[1]+e[3]-8);g.stroke()}}
+  for(const e of L.rocks||[]){ell(g,e[0]+4,e[1]+6,e[2],e[3],'#3f5c1666');ell(g,e[0],e[1],e[2],e[3],'#7e7f86');ell(g,e[0]-e[2]*.12,e[1]-e[3]*.18,e[2]*.82,e[3]*.72,'#a3a5ad');ell(g,e[0]-e[2]*.3,e[1]-e[3]*.35,e[2]*.4,e[3]*.28,'#c9cbd1')}
+  for(let i=0;i<60;i++){const x=R()*560-100,y=R()*600-50;if(wet(L,x,y,12)||(L.rocks||[]).some(e=>inE(x,y,e,9))||w.ns.some(n=>Math.hypot(n.x-x,n.y-y)<46))continue;
+    if(i%3){for(let k=0;k<3;k++)ell(g,x+Math.cos(k*2.1+i)*4,y+Math.sin(k*2.1+i)*4,3.8,3.4,'#5c9427')}else{for(let k=0;k<8;k++)ell(g,x+Math.cos(k*.785)*5,y+Math.sin(k*.785)*5,3.2,1.6,'#fff',k*.785);ell(g,x,y,2.8,2.8,'#ffc91f')}}
+  // fallen leaves, twigs and pebbles, kept off nests, paths and water
+  const segs=[];w.ns.forEach((a,i)=>w.ns.forEach((b,j)=>{const p=w.walk[i][j];if(j>i&&p)for(let k=1;k<p.length;k++)segs.push([p[k-1],p[k]])}));
+  const free=(x,y,d)=>!wet(L,x,y,8)&&!(L.rocks||[]).some(e=>inE(x,y,e,8))&&!w.ns.some(n=>Math.hypot(n.x-x,n.y-y)<d+30)&&!segs.some(([a,b])=>segD(x,y,a,b)<d);
+  for(let i=0;i<9;i++){const x=R()*420-30,y=R()*560-30,a=R()*6.28,l=26+R()*22;if(!free(x,y,l*.6))continue;const ex=x+Math.cos(a)*l,ey=y+Math.sin(a)*l;
+    for(const [lw,col] of [[7,'#3d5a1655'],[5.5,'#5b3a1e'],[3.5,'#8a5a32'],[1.2,'#b07c48']]){g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x+(lw===7?3:0),y+(lw===7?4:0));g.quadraticCurveTo((x+ex)/2+Math.sin(a)*6,(y+ey)/2-Math.cos(a)*6,ex+(lw===7?3:0),ey+(lw===7?4:0));g.stroke()}
+    const bx=(x+ex)/2,by=(y+ey)/2,b2=a+.7;g.strokeStyle='#6b4426';g.lineWidth=2.2;g.beginPath();g.moveTo(bx,by);g.lineTo(bx+Math.cos(b2)*10,by+Math.sin(b2)*10);g.stroke()}
+  const LEAF=['#d9a441','#c9772f','#e3c05a','#a7b843','#9c6a33','#d48a3a'];
+  for(let i=0;i<70;i++){const x=R()*420-30,y=R()*560-30;if(!free(x,y,10))continue;const a=R()*6.28,sz=5+R()*4,col=LEAF[i%LEAF.length];
+    g.save();g.translate(x,y);g.rotate(a);ell(g,1.5,2.5,sz,sz*.5,'#3d5a1640');g.fillStyle=col;g.beginPath();g.moveTo(-sz,0);g.quadraticCurveTo(0,-sz*.75,sz,0);g.quadraticCurveTo(0,sz*.75,-sz,0);g.fill();
+    g.strokeStyle='#00000030';g.lineWidth=.7;g.beginPath();g.moveTo(-sz-2,0);g.lineTo(sz*.8,0);g.stroke();g.restore()}
+  for(let i=0;i<16;i++){const x=R()*400-20,y=R()*540-20;if(!free(x,y,14))continue;for(let k=0;k<3+i%3;k++){const px=x+R()*12-6,py=y+R()*8-4,r=2.4+R()*2.6;ell(g,px+1,py+1.6,r,r*.7,'#3d5a1655');ell(g,px,py,r,r*.75,'#9a958a');ell(g,px-r*.25,py-r*.25,r*.5,r*.3,'#d8d4cb')}}
+  // warm afternoon light from the top left
+  g.setTransform(1,0,0,1,0,0);const sunG=g.createRadialGradient(bg.width*.15,bg.height*.05,0,bg.width*.15,bg.height*.05,Math.hypot(bg.width,bg.height)*.75);sunG.addColorStop(0,'#ffe9a838');sunG.addColorStop(.6,'#ffd27a14');sunG.addColorStop(1,'#ffd27a00');g.fillStyle=sunG;g.fillRect(0,0,bg.width,bg.height);
+  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.35,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.6);vg.addColorStop(0,'#fff8d000');vg.addColorStop(1,'#1f2e0a59');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height);
+}
+// ---------- ants, seen from above, facing right: drawn once per colony, kind and frame (4 walk / 4 wing frames) ----------
+const ANT={},LIT=['#fff','#ff7a5c','#6f86d6','#fff09a','#cf9bf7'];
+const WALK=[[[5.2,2.2],[9.5,8.6],[14.8,12.2]],[[2.6,2.6],[3.6,9.6],[1.2,15]],[[-.2,2.4],[-5.6,9.8],[-13,14]]];
+const TUCK=[[[5.2,2.2],[8,5.4],[8.6,7.4]],[[2.6,2.6],[1.6,6.4],[-1.6,7.2]],[[-.2,2.4],[-4.2,6],[-8.6,6.4]]];
+const BEAT=[[84,1,1],[66,.86,.62],[44,.96,.92],[66,.86,.62]];
+function ant(o,k,f){const id=o+k+f;if(ANT[id])return ANT[id];const a=document.createElement('canvas');a.width=a.height=256;const g=a.getContext('2d');g.translate(128,128);g.scale(4,4);
+  const base=COL[o],dark=DARK[o],lit=LIT[o],fly=k==='f';
+  const E=(x,y,rx,ry,col,al=1)=>{g.globalAlpha=al;ell(g,x,y,rx,ry,col);g.globalAlpha=1};
+  const P=(d,stroke,lw,fill,al=1)=>{const p=new Path2D(d);g.globalAlpha=al;if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.lineCap=g.lineJoin='round';g.stroke(p)}g.globalAlpha=1};
+  if(k==='u'){ // underground ant: digs a mound, head and front legs poke out, dirt flies
+    const dig=[0,1,0,-1][f];
+    for(const [x,r] of [[-27,4.6],[-21.5,5.8],[-15.5,7.2]]){E(x,0,r+1,r*.86+1,'#4a2c14');E(x,0,r,r*.86,'#7a4a24');E(x-r*.25,-r*.3,r*.5,r*.34,'#a06a3a')}
+    E(-3,.6,16.8,13.6,'#2a3d0c',.3);E(-3,0,16.6,13.4,dark);E(-3,0,15.4,12.2,base);E(-3,0,13.6,10.6,'#6b4426');
+    for(let i=0;i<10;i++){const a=i*.628+.3;E(-3+Math.cos(a)*9.6,Math.sin(a)*7.4,3.6,2.9,i%2?'#8a5a2e':'#7a4a24');E(-3.8+Math.cos(a)*9.6,-.8+Math.sin(a)*7.4,1.4,1,'#b07a44')}
+    E(-5,-2.5,6,4,'#8a5a2e');E(-6,-3.4,3,1.8,'#b07a44');
+    E(8,0,7.6,6.6,'#120a04');E(8.6,0,6.2,5.4,'#2a170b');
+    for(const s of [1,-1]){const d=dig*s;P(`M9.5,${s*2.4} L${14+d*2.4},${s*(8.2+d*.6)} L${19+d*4.5},${s*(5.6-d*1.4)}`,dark,1.5);E(19+d*4.5,s*(5.6-d*1.4),.8,.8,dark)}
+    for(const s of [1,-1]){const x2=27,y2=s*(5.8+dig*s*.5);P(`M16.8,${s*2.4} L20.6,${s*7} Q23.6,${s*6.4} ${x2},${y2}`,dark,1.1);E(x2,y2,.9,.9,dark)}
+    E(9.6,0,4.2,3.8,dark);E(9.6,0,3.3,2.9,base);E(9,-1,1.8,1.1,lit,.6);
+    g.save();g.translate(2.4,0);
+    P('M7.2,0 C7.2,-6.6 16.4,-6.6 17.2,-2.2 L16.6,0 L17.2,2.2 C16.4,6.6 7.2,6.6 7.2,0 Z',dark,1.1,base);E(10.6,-2.1,2.6,1.4,lit,.6);
+    for(const s of [1,-1]){E(13.4,s*3.7,1.6,1.15,'#1b0f08');E(13,s*3.4,.5,.4,'#fff',.85);P(`M16.4,${s*2.4} Q19.9,${s*2.6} 19.7,${s*.7} L18.7,${s*1.1} Q17.8,${s*1.6} 16.6,${s*1.2} Z`,null,0,dark)}
+    g.restore();
+    for(let j=0;j<6;j++){const p=((f+j*1.37)%4)/4,s=j%2?1:-1,x=12-p*20,y=s*(9+p*11);E(x,y,2.3*(1-p*.4),2*(1-p*.4),j%3?"#5a3a1e":"#b07a44",1-p*.4)}
+    return ANT[id]=a}
+  // legs: walking ants move three legs at a time, flying ants tuck them in
+  const step=[0,1,0,-1][f]*3;
+  (fly?TUCK:WALK).forEach(([h,kn,ft],i)=>{for(const s of [1,-1]){const dx=fly?0:step*((i%2===0)===(s===1)?1:-1),lw=fly?1.25:1.5;
+    P(`M${h[0]},${s*h[1]} L${kn[0]+dx*.5},${s*kn[1]} L${ft[0]+dx},${s*ft[1]}`,dark,lw);E(ft[0]+dx,s*ft[1],lw*.55,lw*.55,dark)}});
+  const wg=fly?-.6:[0,.8,0,-.8][f];
+  for(const s of [1,-1]){const x1=18.5+wg,y1=s*7.2,x2=25+wg*.5,y2=s*(6-wg*.6);P(`M14.5,${s*2.4} L${x1},${y1} Q${x1+3},${y1-s*.6} ${x2},${y2}`,dark,1.1);E(x2,y2,.9,.9,dark)}
+  // gaster with bands and shine, waist, thorax, head
+  E(-13,0,10.3,7.8,dark);E(-13,0,9.2,6.8,base);
+  for(const x of [-16.5,-12.5,-8.5])P(`M${x},-6 Q${x-2.2},0 ${x},6`,dark,.7,null,.45);
+  E(-14.5,-2.6,5.2,2.6,lit,.55);E(-16.2,-3.4,1.9,.9,'#fff',.75);
+  E(-2.6,0,2.4,2,dark);E(-2.6,-.2,1.5,1.2,base);
+  const [tx,rx,ry]=fly?[2.2,6.2,3.9]:[2.4,5.4,3.1];
+  E(tx,0,rx+1,ry+1,dark);E(tx,0,rx,ry,base);E(tx+1.8,0,.5,ry*.9,dark,.35);E(tx-.6,-1.2,rx*.55,ry*.38,lit,.6);
+  P('M7.2,0 C7.2,-6.6 16.4,-6.6 17.2,-2.2 L16.6,0 L17.2,2.2 C16.4,6.6 7.2,6.6 7.2,0 Z',dark,1.1,base);
+  E(10.6,-2.1,2.6,1.4,lit,.6);
+  for(const s of [1,-1]){E(13.4,s*3.7,1.6,1.15,'#1b0f08');E(13,s*3.4,.5,.4,'#fff',.85);P(`M16.4,${s*2.4} Q19.9,${s*2.6} 19.7,${s*.7} L18.7,${s*1.1} Q17.8,${s*1.6} 16.6,${s*1.2} Z`,null,0,dark)}
+  if(fly){const [sp,ln,wd]=BEAT[f];
+    const wing=(x,y,s,ang,L,W,fore)=>{g.save();g.translate(x,s*y);g.scale(1,s);g.rotate((180-ang)*Math.PI/180);
+      const d=`M0,0 C${L*.2},${-W*.35} ${L*.7},${-W*.55} ${L},${-W*.15} C${L*1.04},${W*.2} ${L*.85},${W*.6} ${L*.6},${W*.6} C${L*.35},${W*.6} ${L*.12},${W*.4} 0,0 Z`;
+      P(d,null,0,'#f4fbff',.82);P(d,'#5d7f95',.55);
+      P(`M0,0 Q${L*.5},${-W*.25} ${L*.92},${-W*.12} M${L*.35},${-W*.2} Q${L*.55},${W*.15} ${L*.72},${W*.42} M${L*.55},${-W*.24} L${L*.62},${W*.05}`,'#5d7f95',.4,null,.75);
+      if(fore)E(L*.62,-W*.3,L*.05,W*.09,'#5d7f95',.8);g.restore()};
+    for(const s of [1,-1])wing(-.8,2.6,s,sp-14,14*ln*.95,4.6*wd,0);
+    for(const s of [1,-1])wing(2.6,2.8,s,sp,20*ln,6.2*wd,1)}
+  return ANT[id]=a}
+function nest(n){
+  const l=n.l,R=17+l*2.5,sh=c.createRadialGradient(n.x+3,n.y+6,R*.6,n.x+3,n.y+6,R+9);sh.addColorStop(0,'#24380a66');sh.addColorStop(1,'#24380a00');ell(c,n.x+3,n.y+6,R+9,R+8,sh);
+  ell(c,n.x,n.y,R+5,R+5,n.flash>0?'#fff':DARK[n.o]);ell(c,n.x,n.y,R+3.2,R+3.2,COL[n.o]);
+  if(n.t==='hill'){ell(c,n.x,n.y,R,R,'#8a5a2e');ell(c,n.x-2,n.y-2,R*.8,R*.8,'#a8723d');ell(c,n.x-3,n.y-3,R*.55,R*.52,'#c48f54');for(let i=0;i<l;i++){const a=i*2.1-1.2,d=l>1?R*.42:0;ell(c,n.x+Math.cos(a)*d,n.y+Math.sin(a)*d-2,4.6,4,'#2a170b')}for(let i=0;i<9;i++)ell(c,n.x+Math.cos(i*.7+n.i)*R*.8,n.y+Math.sin(i*.7+n.i)*R*.8,1.4,1.4,'#e0b57c')}
+  if(n.t==='burrow'){ell(c,n.x,n.y,R,R,'#5a3a1e');for(let i=0;i<10;i++){const a=i*.63+n.i;ell(c,n.x+Math.cos(a)*R*.72,n.y+Math.sin(a)*R*.72,3.4,2.8,i%2?'#8a5a2e':'#6b4426')}ell(c,n.x,n.y,R*.5,R*.46,'#2a170b');ell(c,n.x+1,n.y+1.5,R*.34,R*.3,'#120a04');for(let i=1;i<l;i++)ell(c,n.x-4+(i-1)*8,n.y-R*.74,2.4,2.4,'#e0b57c')}
+  if(n.t==='wing'){ell(c,n.x,n.y,R,R,'#6d4526');ell(c,n.x,n.y,R*.86,R*.86,'#e8c48c');c.strokeStyle='#b98a52';c.lineWidth=1.3;for(let i=1;i<4;i++){c.beginPath();c.arc(n.x+.6*i,n.y,R*.86*i/4,0,7);c.stroke()}for(const s of [-1,1])for(let i=0;i<2;i++){ell(c,n.x+s*7.5,n.y-3+i*6,8,3.4,'#fff',s*(i?.45:-.45));c.strokeStyle='#5d7f95';c.lineWidth=.8;c.stroke()}for(let i=1;i<l;i++)ell(c,n.x-4+(i-1)*8,n.y-R*.62,2.6,2.6,'#2a170b')}
+  if(n.t==='post'){c.fillStyle='#4c6b1d';for(let i=0;i<10+l*2;i++){const a=i*6.283/(10+l*2);c.beginPath();c.moveTo(n.x+Math.cos(a-.2)*R*.75,n.y+Math.sin(a-.2)*R*.75);c.lineTo(n.x+Math.cos(a)*(R+6),n.y+Math.sin(a)*(R+6));c.lineTo(n.x+Math.cos(a+.2)*R*.75,n.y+Math.sin(a+.2)*R*.75);c.fill()}ell(c,n.x,n.y,R*.84,R*.84,'#4c6b1d');ell(c,n.x-1.5,n.y-1.5,R*.62,R*.62,'#7a9c34');for(let i=0;i<l;i++)ell(c,n.x-(l-1)*4+i*8,n.y-1,3.2,3.2,'#e9ff6b')}
+  if(n.t==='leaf'){for(let i=0;i<6;i++){const a=i*1.047;ell(c,n.x+Math.cos(a)*11,n.y+Math.sin(a)*11,11,6.5,i%2?'#2f7d32':'#49a03f',a);c.strokeStyle='#bfe59b';c.lineWidth=1;c.beginPath();c.moveTo(n.x+Math.cos(a)*5,n.y+Math.sin(a)*5);c.lineTo(n.x+Math.cos(a)*19,n.y+Math.sin(a)*19);c.stroke()}for(let i=0;i<5;i++)ell(c,n.x+Math.cos(i*1.26)*4.5,n.y+Math.sin(i*1.26)*4.5,4,4,'#fff6e0')}
+  // soft light from the top left, shade to the bottom right
+  const gl=c.createRadialGradient(n.x-R*.45,n.y-R*.55,1,n.x,n.y,R+5);gl.addColorStop(0,'#ffffff40');gl.addColorStop(.45,'#ffffff08');gl.addColorStop(.8,'#00000000');gl.addColorStop(1,'#00000030');ell(c,n.x,n.y,R+5,R+5,gl);
+}
+// numbers sit in little speech bubbles above each nest, edged in the colony's colour
+function chip(x,y,t,o,k,go=1){c.font='800 14px Grandstander,"Trebuchet MS",sans-serif';const ic=k!=='g',tw=c.measureText(t).width+(ic?15:0)+13;if(!go)return tw+2;const ink='#2a170b',edge=o?COL[o]:'#b8a688';
+  c.fillStyle='#1f2e0a38';c.beginPath();c.roundRect(x-tw/2+1,y-8,tw,19,9.5);c.fill();
+  c.fillStyle=edge;c.beginPath();c.roundRect(x-tw/2-1.8,y-11.3,tw+3.6,21.6,11);c.fill();c.beginPath();c.moveTo(x-5,y+9);c.lineTo(x,y+15.5);c.lineTo(x+5,y+9);c.fill();
+  c.fillStyle='#fffdf6';c.beginPath();c.roundRect(x-tw/2,y-9.5,tw,18,9);c.fill();c.beginPath();c.moveTo(x-3.4,y+8);c.lineTo(x,y+12.6);c.lineTo(x+3.4,y+8);c.fill();
+  c.fillStyle=ink;c.textBaseline='middle';c.textAlign='left';c.fillText(t,x-tw/2+(ic?20:6.5),y+1);
+  if(k==='f')for(const s of [-1,1])ell(c,x-tw/2+12+s*3.2,y-.5,4,2.1,edge==='#b8a688'?'#7d6c52':edge,s*-.5);
+  if(k==='u'){c.fillStyle='#6b4426';c.beginPath();c.arc(x-tw/2+12,y+4,5.5,Math.PI,0);c.fill();c.fillStyle='#fffdf6';c.beginPath();c.arc(x-tw/2+12,y+4,2.2,Math.PI,0);c.fill()}
+  return tw+2}
+function chips(n){const [ux,uy]=UPW(),[rx,ry]=RIGHTW(),up=17+n.l*2.5+17,L=['g','f','u'].filter(k=>shown(n[k])>0).map(k=>[String(shown(n[k])),k]);if(!L.length)L.push(['0',TYPE[n.t].k||'g']);
+  const ws=L.map(([t,k])=>chip(0,0,t,n.o,k,0)),gap=4;let o=-(ws.reduce((a,b)=>a+b,0)+gap*(L.length-1))/2;L.forEach(([t,k],i)=>{const m=o+ws[i]/2;c.save();upright(c,n.x+ux*up+rx*m,n.y+uy*up+ry*m);chip(0,0,t,n.o,k);c.restore();o+=ws[i]+gap})}
+function paint(){if(mode==='home')return paintHome();
+  if(!bg)return;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);setV(c);
+  for(const n of w.ns)if(n.t==='post'&&n.o){c.strokeStyle=COL[n.o];c.globalAlpha=.75;c.lineWidth=1.5;c.setLineDash([3,6]);c.beginPath();c.arc(n.x,n.y,reach(n),0,7);c.stroke();c.setLineDash([]);c.globalAlpha=1}
+  const f=Math.floor(clock*10)%4,ff=Math.floor(clock*18)%4,one=(u,up)=>{const gr=grounded(w,u);if(gr)up=0;const a=ant(u.o,u.k,gr?0:((u.k==='f'?ff:f)+(u.s>0?2:0))%4),e=Math.min(1,Math.hypot(u.x-u.p[0][0],u.y-u.p[0][1])/20),X=u.x-Math.sin(u.r)*u.s*e,Y=u.y+Math.cos(u.r)*u.s*e;if(up)ell(c,X+6,Y+11,4.5,2.6,'#2a3d0c55');if(fast(w,u.o)){c.globalAlpha=.45;for(let i=1;i<4;i++)ell(c,X-Math.cos(u.r)*i*5,Y-Math.sin(u.r)*i*5,2.6-i*.5,2.6-i*.5,'#fff6c8');c.globalAlpha=1}c.save();c.translate(X,Y);c.rotate(u.r);c.drawImage(a,-10.5,-10.5,21,21);c.restore()};
+  for(const u of w.us)if(u.wait<=0&&u.k==='g')one(u);
+  c.lineCap='round';for(const u of w.us)if(u.wait<=0&&u.k==='u'){const e=Math.min(1,Math.hypot(u.x-u.p[0][0],u.y-u.p[0][1])/20),X=u.x-Math.sin(u.r)*u.s*e,Y=u.y+Math.cos(u.r)*u.s*e;c.strokeStyle='#5a3a1e99';c.lineWidth=3.5;c.beginPath();c.moveTo(X,Y);c.lineTo(X-Math.cos(u.r)*16*e,Y-Math.sin(u.r)*16*e);c.stroke();one(u)}
+  for(const n of w.ns){if(sweet(w,n)){const R2=27+n.l*2.5+Math.sin(clock*4)*1.5;c.strokeStyle='#ffc23a';c.globalAlpha=.85;c.lineWidth=4;c.beginPath();c.arc(n.x,n.y,R2,0,7);c.stroke();c.globalAlpha=1}nest(n)}
+  for(const u of w.us)if(u.wait<=0&&u.k==='f')one(u,1);
+  for(const f of w.puffs){const a=f.t/1.6,r=SPRAY*(1.08-.18*a*a);c.globalAlpha=Math.min(1,a*1.6)*.55;
+    for(let i=0;i<9;i++){const q=i*.7+f.x,d=i?r*.55:0;ell(c,f.x+Math.cos(q)*d,f.y+Math.sin(q)*d,r*.55,r*.5,i%2?'#f3ecff':'#d8c8f2')}c.globalAlpha=1}
+  for(const s of w.shots){if(s.t===null){ell(c,s.x,s.y,4.2,4.2,'#4c6b1d');ell(c,s.x,s.y,3.2,3.2,'#e9ff6b')}else if(s.hit)ell(c,s.x,s.y,4+12*(1-s.t/.25),4+12*(1-s.t/.25),'#e9ff6b88')}
+  if(mode==='play'){
+    const ring=(n,col)=>{c.strokeStyle=col;c.lineWidth=3.5;c.beginPath();c.arc(n.x,n.y,29+n.l*2,0,7);c.stroke()};
+    if(sel>=0)ring(w.ns[sel],'#fff');
+    if(drag&&ptr){const t=at(ptr.x,ptr.y),src=drag.filter(i=>w.ns[i].o===1&&(!t||t.i!==i));for(const i of src){const a=w.ns[i],p=t&&w.walk[i][t.i];ring(a,'#fff');c.strokeStyle='#fff';c.lineWidth=3;c.lineCap='round';
+      const line=(q,dash)=>{c.setLineDash(dash);c.beginPath();q.forEach((v,k)=>k?c.lineTo(...v):c.moveTo(...v));c.stroke();c.setLineDash([])};
+      const b=t?[t.x,t.y]:[ptr.x,ptr.y];if(t&&p&&a.g>=1)line(p,[]);if(!t||!p||a.f>=1||a.u>=1)line([[a.x,a.y],b],[2,8])}if(t&&src.length)ring(t,'#ffd02e')}
+  }
+  if(w.rains.some(r=>w.t<r.until)){c.strokeStyle='#e4f3ff';c.lineWidth=1.3;c.globalAlpha=.55;c.beginPath();for(let i=0;i<90;i++){const x=(i*97.3+clock*40)%400-20,y=(i*53.7+clock*340)%540-20;c.moveTo(x,y);c.lineTo(x-4,y-14)}c.stroke();c.globalAlpha=1;c.fillStyle='#4a6a8a22';c.fillRect(-50,-50,MW+100,MH+100)}
+  for(const n of w.ns)chips(n);
+}
+// ---------- orders ----------
+const at=(x,y)=>{let b=null,d=36;for(const n of w.ns){const q=Math.hypot(n.x-x,n.y+6-y);if(q<d){d=q;b=n}}return b};
+const pos=e=>{const r=cv.getBoundingClientRect(),X=((e.clientX-r.left)*V.d-V.x)/V.s,Y=((e.clientY-r.top)*V.d-V.y)/V.s;return ROT?{x:MW-Y,y:X}:{x:X,y:Y}};
+let note='',noteT=0,aim=false;const say=t=>{note=t;noteT=3.5};
+function go(src,t){let n=0;for(const i of src)n+=send(w,w.ns[i],t,share);if(!n){const a=w.ns[src[0]];say(tx(a.g>=1&&!w.walk[a.i][t.i]?'noWay':'few'))}else say('')}
+cv.addEventListener('pointerdown',e=>{if(mode==='home'&&!dlg.open)return mapTap(pos(e));if(mode!=='play'||w.over)return;ptr=pos(e);if(aim){if(aim==='spray'){usePow(w,1,'spray',ptr.x,ptr.y);aim=false}else{const n=at(ptr.x,ptr.y);if(n&&usePow(w,1,'honey',n))aim=false}ptr=null;hud();return}const n=at(ptr.x,ptr.y);drag=n?[n.i]:null;if(!n)sel=-1;try{cv.setPointerCapture(e.pointerId)}catch(x){}hud()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;ptr=pos(e);const n=at(ptr.x,ptr.y);if(n&&n.o===1&&!drag.includes(n.i)&&w.ns[drag[0]].o===1)drag.push(n.i)});
+cv.addEventListener('pointerup',e=>{if(!drag)return;ptr=pos(e);const n=at(ptr.x,ptr.y),first=w.ns[drag[0]];
+  if(n===first&&drag.length===1){if(n.o===1)sel=sel===n.i?-1:n.i;else if(sel>=0&&w.ns[sel].o===1){go([sel],n);sel=-1}}
+  else if(n&&first.o===1){const src=drag.filter(i=>i!==n.i&&w.ns[i].o===1);if(src.length)go(src,n);sel=-1}
+  drag=null;hud()});
+cv.addEventListener('pointercancel',()=>{drag=null});
+const PICO={spray:'<path d="M8 9h7v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z M10 6h3v3h-3z M15 7l4-2 M15 7.5l4 .5 M15 8l3.5 2.5" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  rain:'<path d="M7 4c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6zM17 9c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6z" fill="currentColor"/>',
+  honey:'<path d="M12 3c3.5 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6 6-11z" fill="currentColor"/>',
+  scent:'<circle cx="6" cy="17" r="2" fill="currentColor"/><circle cx="11" cy="12" r="2" fill="currentColor"/><circle cx="16" cy="9" r="2" fill="currentColor"/><circle cx="20" cy="4.5" r="2" fill="currentColor"/>'};
+// the four skills sit in a row over the bottom of the garden; each fills up like a clock until it is ready
+function skillBar(){if(mode!=='play'||!w.cd[1])return'';
+  const act=P=>P==='rain'?(w.rains.filter(r=>r.o===1).at(-1)?.until??0):P==='scent'?(w.scent[1]||0):P==='honey'?Math.max(0,...w.ns.map(n=>n.o===1?n.honey||0:0)):0;
+  return POW.map(P=>{const left=w.cd[1][P]-w.t,on=left<=0,a=act(P)-w.t,pc=on?100:Math.round(100-left/CHARGE[P]*100);
+    return `<button data-k="${P}" class="sk${on?' ready':''}${aim===P?' aim':''}${a>0?' live':''}" style="--p:${pc}%" aria-label="${tx('pn')[P]}${on?'':', '+Math.ceil(left)+' s'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PICO[P]}</svg>${on?'':`<i>${Math.ceil(left)}</i>`}</button>`}).join('')}
+function hud(){
+  $('name').textContent=mode==='home'?tx('map'):mode==='story'?(st?fName(st.i):''):`${w.k+1}. ${ln(w.k)}`;$('pause').classList.toggle('hide',mode==='story');$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
+  const s=[1,2,3,4].map(o=>w.ns.reduce((a,n)=>a+(n.o===o?tot(n):0),0)+w.us.filter(u=>u.o===o).length),sum=s.reduce((a,b)=>a+b,0)||1;html($('bar'),s.map((v,i)=>v?`<i style="width:${Math.round(v/sum*100)}%;flex:1 1 auto;background:${['#e8362a','#4d6bd0','#f2b90f','#a35de6'][i]}">${v/sum>.12?v:''}</i>`:'').join(''));
+  if(mode!=='play')return;
+  $('pause').classList.toggle('on',paused);
+  const sk=skillBar();$('orders').classList.toggle('withsk',!!sk);
+  html($('orders'),sk?`<button data-cyc="1" class="on" aria-label="${tx('sendShare')} ${share*100}%"><small>${tx('send')}</small>${share*100}%</button>`+sk:[.25,.5,.75,1].map(v=>`<button data-s="${v}" class="${share===v?'on':''}" aria-pressed="${share===v}">${v*100}%</button>`).join(''));
+  if(sel>=0&&w.ns[sel].o!==1)sel=-1;
+  if(aim){html($('ctx'),`<p>${tx('hint')[aim]}</p>`);return}
+  if(sel<0||note){html($('ctx'),`<p>${note||(paused?tx('paused'):lt(w.k))}</p>`);return}
+  const n=w.ns[sel],T=TYPE[n.t],b=[];
+  if(w.L.up)b.push(n.l<T.max?`<button data-up="1" ${canUp(n)?'':'disabled'} aria-label="${tx('up')}, ${UP[n.l]}${tx('ants')}">${tx('up')}<br><small>${UP[n.l]}</small></button>`:`<button disabled>${tx('up')}<small>${tx('top')}</small></button>`);
+  if(w.k>0)for(const t in TYPE)if(t!==n.t)b.push(`<button data-t="${t}" ${tot(n)>=SWAP+1?'':'disabled'} aria-label="${tn(t)}, ${SWAP}${tx('ants')}">${tn(t)}<br><small>${SWAP}</small></button>`);
+  html($('ctx'),`<p><b>${tn(n.t)}${n.l>1?tx('lvl')+n.l:''}.</b> ${td(n.t)} ${tx('cost')}</p>${b.length?`<div class="btns">${b.join('')}</div>`:''}`);
+}
+$('orders').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||mode!=='play')return;const P=b.dataset.k;sel=-1;note='';
+  if(!ready(w,1,P)){aim=false;say(`${tx('pn')[P][0].toUpperCase()+tx('pn')[P].slice(1)}: ${tx('pd')[P]} ${tx('readyIn')(Math.ceil(w.cd[1][P]-w.t))}`)}
+  else if(P==='spray'||P==='honey')aim=aim===P?false:P;else{aim=false;usePow(w,1,P)}hud()});
+$('orders').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.s)share=+b.dataset.s;if(b.dataset.cyc)share=share>=1?.25:share+.25;hud()});
+$('ctx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled||sel<0)return;const n=w.ns[sel];if(n.o!==1)return;if(b.dataset.up)upgrade(n);else if(b.dataset.t)swap(n,b.dataset.t);hud()});
+$('pause').onclick=()=>{if(mode==='home')return storyList();paused=!paused;note='';hud()};
+// ---------- screens ----------
+const dlg=$('dlg'),open=h=>{dlg.innerHTML=h;if(!dlg.open)dlg.showModal()},shut=()=>dlg.close(),on=(id,f)=>{$(id).onclick=()=>{shut();f&&f()}};
+function home(){mode='home';picking=false;aim=false;st=null;$('story').classList.add('hide');paused=false;sel=-1;drag=null;
+  w={k:0,L:{},ns:[],us:[],walk:[],diff:'Normal',cd:{},rains:[],scent:{},log:[],shots:[],puffs:[]};
+  $('home').classList.remove('hide');$('play').classList.add('hide');
+  homeBtns();paintGarden();hud()}
+function homeBtns(){$('tapmap').textContent=tx('tapMap');const tot3=LV.reduce((a,l,i)=>a+starsOf(i),0);
+  $('lv').innerHTML=`<span class="st">★ ${tot3} / ${LV.length*3}</span><span>${tx('starsHint')}</span>`;
+  $('diff').innerHTML=Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d===P.diff?'on':''}" aria-pressed="${d===P.diff}">${tx('diff')[d]}</button>`).join('')}
+function play(k){mode='play';paused=false;sel=-1;drag=null;note='';aim=false;share=.5;w=world(k,P.diff);$('home').classList.add('hide');$('play').classList.remove('hide');hud();paintGarden()}
+let picking=false;
+
+$('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P.diff=b.dataset.d;save();home()}});
+function help(){open(`${tx('helpT')}<button class="go" id="ok">${tx('ok')}</button><button id="lg">${tx('lang')}</button>`);on('ok');$('lg').onclick=()=>pickLang(false)}
+let firstLang=false;
+function pickLang(first){firstLang=first;open(`<h2>Language · Sprache</h2><button class="go" id="le" lang="en">English</button><button class="go" id="ld" lang="de">Deutsch</button>`);
+  for(const [id,l] of [['le','en'],['ld','de']])on(id,()=>{firstLang=false;P.lang=l;save();document.documentElement.lang=l;musBtn();if(mode==='home')homeBtns();hud();if(first&&!P.seen)playStory(0)})}
+$('leave').onclick=()=>{if(mode==='story')return endStory();if(mode==='home')return help();const was=paused;paused=true;hud();open(`<h2>${ln(w.k)}</h2><p>${tx('pausedBattle')}</p><button class="go" id="a">${tx('keep')}</button><button id="b">${tx('restart')}</button><button id="h">${tx('how')}</button><button id="d">${tx('other')}</button>`);on('a',()=>{paused=was;hud()});on('b',()=>play(w.k));$('h').onclick=help;on('d',home)};
+function ended(){const k=w.k,win=w.over>0,T=w.t/DIFF[w.diff].speed,m=Math.floor(T/60),s=String(Math.floor(T%60)).padStart(2,'0');mode='done';const before=P.won,got=STARS_OF[w.diff];if(win){P.won=Math.max(P.won,k+1);P.stars[k]=Math.max(P.stars[k]||0,got);save()}const ch=FILMS.findIndex(F=>F.need>before&&F.need<=P.won);
+  open(win?`<h2>${tx(k+1<LV.length?'won':'wonAll')}</h2><p class="big">${[1,2,3].map(n=>n<=got?'★':'☆').join('')}</p><p>${tx('took')(ln(k),m+':'+s)}</p>${ch>0?`<button class="go" id="sc">${tx('newCh')}${fName(ch)}</button>`:''}${k+1<LV.length?`<button class="go" id="a">${tx('next')}${ln(k+1)}</button>`:''}<button id="b">${tx('again')}</button><button id="d">${tx('choose')}</button>`:`<h2>${tx('lost')}</h2><p>${tx('lostTip')}</p><button class="go" id="b">${tx('retry')}</button><button id="d">${tx('choose')}</button>`);
+  if($('sc'))on('sc',()=>playStory(ch,()=>k+1<LV.length?play(k+1):home()));if($('a'))on('a',()=>play(k+1));on('b',()=>play(k));on('d',home)}
+// ---------- story: short films drawn with the game's own pieces. Chapter 1 plays on first start; the rest unlock with gardens ----------
+const SN=(x,y,o,t,l=1)=>({x,y,o,t,l,i:Math.round(x+y),flash:0,g:0,f:0,u:0});
+function sAnt(o,k,x,y,r,sc=1,up){const f=Math.floor(clock*(k==='f'?18:10))%4;if(up)ell(c,x+6*sc,y+11*sc,4.5*sc,2.6*sc,'#2a3d0c55');c.save();c.translate(x,y);c.rotate(r);c.drawImage(ant(o,k,f),-10.5*sc,-10.5*sc,21*sc,21*sc);c.restore()}
+function pip(x,y,r,sc=1.8){sAnt(1,'g',x,y,r,sc);const hx=x+Math.cos(r)*4.3*sc,hy=y+Math.sin(r)*4.3*sc;c.fillStyle='#ffc91f';c.strokeStyle='#7a5800';c.lineWidth=.7;c.beginPath();
+  for(let i=0;i<10;i++){const a=i*Math.PI/5+r,R=i%2?1.6*sc:3*sc;c.lineTo(hx+Math.cos(a)*R,hy+Math.sin(a)*R)}c.closePath();c.fill();c.stroke()}
+function march(o,k,ax,ay,bx,by,n,t,sp=30,gap=13,gone){const L=Math.hypot(bx-ax,by-ay),r=Math.atan2(by-ay,bx-ax);
+  for(let i=0;i<n;i++){const d=t*sp-i*gap;if(d<0||d>L)continue;const s=(i%3-1)*6,x=ax+(bx-ax)*d/L-Math.sin(r)*s,y=ay+(by-ay)*d/L+Math.cos(r)*s;if(gone&&gone(x,y))continue;sAnt(o,k,x,y,r,1,k==='f')}}
+function circle(o,k,cx,cy,n,rad,t,sp=.6){for(let i=0;i<n;i++){const a=t*sp+i*6.283/n;sAnt(o,k,cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*.8,a+(sp>0?1.571:-1.571),1,k==='f')}}
+function spit(px,py,tx2,ty2,t,every=.6){const q=(t%every)/every;ell(c,px+(tx2-px)*q,py+(ty2-py)*q,3.4,3.4,'#e9ff6b')}
+const nests=a=>a.forEach(n=>nest(n)),ringR=n=>{c.strokeStyle=COL[n.o];c.globalAlpha=.75;c.lineWidth=1.5;c.setLineDash([3,6]);c.beginPath();c.arc(n.x,n.y,reach(n),0,7);c.stroke();c.setLineDash([]);c.globalAlpha=1};
+const RIVER={water:[[[-20,245],[120,238],[240,252],[380,245]],34],land:[[75,241,15,30]]},POND={pond:[[180,250,66,52]],land:[[180,250,32,26]]};
+const FILMS=[
+ {need:0,n:['Pip and the red hill','Pip und der rote Hügel'],L:{},sc:[
+  {d:7,s:['Behind an old house lies a quiet garden. Under a red hill lives a small ant colony.','Hinter einem alten Haus liegt ein stiller Garten. Unter einem roten Hügel lebt ein kleines Ameisenvolk.'],
+   f:t=>{nests([SN(180,270,1,'hill',2)]);circle(1,'g',180,270,7,44,t,.5)}},
+  {d:7,s:['One spring morning the old queen sends her daughter Pip out to find new homes.','An einem Frühlingsmorgen schickt die alte Königin ihre Tochter Pip los, um neue Nester zu finden.'],
+   f:t=>{nests([SN(110,390,1,'hill',2),SN(260,150,0,'hill')]);const p=Math.min(1,t*26/Math.hypot(150,240)),r=Math.atan2(-240,150);march(1,'g',110,390,260,150,5,t-1.2,26,16);pip(110+150*p,390-240*p,r)}},
+  {d:7,s:['But the Navy colony from the hedge wants every nest in the garden for itself.','Doch das blaue Volk aus der Hecke will jedes Nest im Garten für sich.'],
+   f:t=>{nests([SN(180,80,2,'hill',2),SN(180,260,t>5.9?2:0,'hill'),SN(180,435,1,'hill',2)]);march(2,'g',180,80,180,260,9,t,30)}},
+  {d:8,s:['Pip knows three kinds of ants: strong walkers, quick flyers and patient diggers.','Pip kennt drei Arten von Ameisen: starke Läufer, schnelle Flieger und geduldige Gräber.'],
+   f:t=>{march(1,'g',-20,170,380,170,4,t,34,22);march(1,'f',-20,250,380,250,4,t,56,22);march(1,'u',-20,330,380,330,4,t,22,22)}},
+  {d:7,s:['Together they can win the garden back, one nest at a time.','Gemeinsam können sie den Garten zurückgewinnen, Nest für Nest.'],
+   f:t=>{nests([SN(180,430,1,'hill',2),SN(90,270,t>4.3?1:0,'hill'),SN(270,270,t>3.2?1:0,'wing'),SN(180,110,0,'hill')]);march(1,'g',180,430,90,270,6,t,42);march(1,'f',180,430,270,270,6,t,60)}}]},
+ {need:3,n:['Wings over the water','Flügel über dem Wasser'],L:RIVER,sc:[
+  {d:8,s:['A stream cuts the garden in two. Pip\'s flyers simply float over the water.','Ein Bach teilt den Garten in zwei. Pips Flieger schweben einfach übers Wasser.'],
+   f:t=>{nests([SN(270,420,1,'wing'),SN(270,90,t>6.8?1:0,'hill'),SN(75,420,1,'hill'),SN(75,90,0,'hill')]);march(1,'g',75,420,75,90,6,t,26);march(1,'f',270,420,270,90,8,t,50)}},
+  {d:7,s:['On the far bank, thorn posts guard the old paths. Their spit stings walkers most.','Am anderen Ufer bewachen Dornenposten die alten Wege. Ihr Spucken trifft vor allem Läufer.'],
+   f:t=>{const P2=SN(220,120,2,'post',2);ringR(P2);nests([P2,SN(110,420,1,'hill',2)]);march(1,'g',110,420,220,120,9,t,30,13,(x,y)=>Math.hypot(x-220,y-120)<reach(P2));const r=Math.atan2(300,-110);spit(220,120,220+Math.cos(r)*reach(P2),120+Math.sin(r)*reach(P2),t)}},
+  {d:7,s:['Pip learns fast: a thorn post of her own keeps the hill safe.','Pip lernt schnell: Ein eigener Dornenposten hält den Hügel sicher.'],
+   f:t=>{const P1=SN(180,330,1,'post',2);ringR(P1);nests([P1,SN(180,450,1,'hill',2),SN(180,60,2,'hill',2)]);march(2,'g',180,60,180,450,12,t,30,13,(x,y)=>Math.hypot(x-180,y-330)<reach(P1));spit(180,330,180,330-reach(P1),t);pip(120,440,-1.2)}}]},
+ {need:6,n:['Down below','Tief unten'],L:{water:[[[-20,250],[100,240],[250,250],[380,245]],30],rocks:[[90,150,26,18],[280,360,24,16]]},sc:[
+  {d:8,s:['Under the roots, Pip\'s diggers find old tunnels that lead beneath every stream.','Unter den Wurzeln finden Pips Gräber alte Gänge, die unter jedem Bach hindurchführen.'],
+   f:t=>{nests([SN(180,440,1,'burrow'),SN(180,80,t>7.4?1:0,'hill')]);march(1,'u',180,440,180,80,6,t,48,16)}},
+  {d:7,s:['In a leaf garden they grow food. Every leaf garden makes the whole colony faster and stronger.','In einem Blattgarten ziehen sie Futter. Jeder Blattgarten macht das ganze Volk schneller und stärker.'],
+   f:t=>{nests([SN(180,330,1,'leaf')]);circle(1,'g',180,330,10,50,t,1.3);for(let i=0;i<8;i++){const a=i*.8+t*.3,q=(Math.sin(t*3+i*2)+1)/2;ell(c,180+Math.cos(a)*75,330+Math.sin(a)*60,1+q*2.5,1+q*2.5,'#fff6c8')}}},
+  {d:8,s:['But the noise wakes the Yellow colony. Now Navy and Yellow fight each other too.','Doch der Lärm weckt das gelbe Volk. Jetzt kämpfen Blau und Gelb auch gegeneinander.'],
+   f:t=>{const m=SN(180,330,t>4.5?3:0,'hill');m.flash=t>4&&t<5?.2:0;nests([SN(60,400,2,'hill',2),SN(300,400,3,'hill',2),m,SN(180,80,1,'hill',2)]);march(2,'g',60,400,180,330,8,t,32);march(3,'g',300,400,180,330,10,t,32)}}]},
+ {need:9,n:['The whole lawn','Der ganze Rasen'],L:POND,sc:[
+  {d:8,s:['From the far corner comes the Violet colony. Three rivals, one lawn.','Aus der fernen Ecke kommt das violette Volk. Drei Rivalen, ein Rasen.'],
+   f:t=>{nests([SN(60,440,1,'hill',2),SN(300,440,2,'hill',2),SN(60,60,3,'hill',2),SN(300,60,4,'hill',2),SN(180,250,0,'leaf')]);march(4,'f',300,60,180,250,8,t,30);march(4,'g',300,60,300,330,6,t,22)}},
+  {d:8,s:['Pip gathers everyone: walkers, flyers and diggers. And she saves one trick for the right moment.','Pip ruft alle zusammen: Läufer, Flieger und Gräber. Und einen Trick hebt sie für den richtigen Moment auf.'],
+   f:t=>{nests([SN(180,440,1,'hill',3)]);circle(1,'g',180,330,7,48,t,.5);circle(1,'f',180,330,5,80,t,-.4);pip(180,330,-1.571+Math.sin(t)*.3,2)}}]},
+ {need:10,n:['Peace in the garden','Frieden im Garten'],L:POND,sc:[
+  {d:8,s:['The last nest turns red. The garden is quiet again.','Das letzte Nest wird rot. Der Garten ist wieder still.'],
+   f:t=>{nests([SN(60,440,1,'hill',2),SN(300,440,1,'wing',2),SN(60,60,1,'burrow',2),SN(300,60,t>2?1:4,'hill',2),SN(180,250,1,'leaf')]);circle(1,'g',60,440,5,40,t,.3);circle(1,'f',300,440,4,42,t,-.3)}},
+  {d:9,s:['Pip becomes queen of the red hill. On warm evenings her flyers still circle over the pond.','Pip wird Königin des roten Hügels. An warmen Abenden kreisen ihre Flieger noch immer über dem Teich.'],
+   f:t=>{circle(1,'f',180,250,7,95,t,.35);pip(180,250,-1.571,2.2);c.fillStyle=`rgba(255,140,60,${Math.min(.22,t*.04)})`;c.fillRect(-60,-60,MW+120,MH+120)}}]}];
+let st=null;
+const fName=i=>FILMS[i].n[de()?1:0];
+function playStory(i,after){mode='story';paused=false;sel=-1;drag=null;aim=false;picking=false;if(i===0&&!P.seen){P.seen=true;save()}
+  st={i,s:0,t:0,after:after||home};w={k:20+i,L:FILMS[i].L,ns:[],us:[],walk:[],diff:'Normal'};
+  for(const id of ['home','play'])$(id).classList.add('hide');$('story').classList.remove('hide');paintGarden();scene();hud();
+  if(P.music){Music.stop();Film.start()}
+  loadThree(ok=>{if(!st||!ok||!f3init())return;st.three=true;$('cv3').style.display='block';build3(FILMS[st.i],FILMS[st.i].sc[st.s])})}
+function scene(){const F=FILMS[st.i],S=F.sc[st.s];$('cap').textContent=S.s[de()?1:0];$('snext').textContent=st.s<F.sc.length-1?tx('nextS'):st.i===0&&P.won===0?tx('playS'):tx('doneS')}
+function nextScene(){if(!st)return;st.s++;st.t=0;if(st.s>=FILMS[st.i].sc.length)endStory();else{scene();if(st.three)build3(FILMS[st.i],FILMS[st.i].sc[st.s])}}
+function endStory(){if(!st)return;const a=st.after;st=null;$('story').classList.add('hide');$('cv3').style.display='none';F3.scn=null;F3.ents=[];Film.stop();if(P.music)Music.start();a()}
+function storyFrame(d){st.t+=d;const S=FILMS[st.i].sc[st.s];if(st.t>S.d+1.5){nextScene();if(!st)return}
+  if(st.three&&F3.scn){render3(st.t,d);$('cv3').style.opacity=Math.min(1,.15+st.t/.6);return}
+  if(!bg)return;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);setV(c);
+  const S2=FILMS[st.i].sc[st.s];S2.f(st.t);const a=Math.min(1,st.t/.6);if(a<1){c.setTransform(1,0,0,1,0,0);c.fillStyle=`rgba(44,24,12,${(1-a)*.85})`;c.fillRect(0,0,cv.width,cv.height)}}
+function storyList(){open(`<h2>${tx('story')}</h2>${FILMS.map((F,i)=>{const ok=OPEN_ALL||P.won>=F.need;return`<button id="sf${i}" class="pk${i===0?' go':''}" ${ok?'':'disabled'}><b>${i+1}. ${fName(i)}</b><small>${ok?FILMS[i].sc.length+' '+tx('scenes'):tx('lockS')(F.need)}</small></button>`}).join('')}<button id="sx">${tx('ok')}</button>`);
+  FILMS.forEach((F,i)=>{if(OPEN_ALL||P.won>=F.need)on('sf'+i,()=>playStory(i))});on('sx')}
+$('snext').onclick=nextScene;
+// ---------- story in 3D (three.js, loaded only when a film starts; the 2D film stays as a fallback) ----------
+const THREE_SRC=['three.min.js'];
+let threeState=0;const threeWait=[];   // 0 not loaded, 1 loading, 2 ready, 3 failed
+function loadThree(cb){if(threeState===2)return cb(true);if(threeState===3)return cb(false);threeWait.push(cb);if(threeState)return;threeState=1;let i=0;
+  const done=ok=>{threeState=ok?2:3;threeWait.splice(0).forEach(f=>f(ok))},next=()=>{if(i>=THREE_SRC.length)return done(false);const sc=document.createElement('script');sc.src=THREE_SRC[i++];sc.onload=()=>window.THREE?done(true):next();sc.onerror=next;document.head.appendChild(sc)};next()}
+const F3={r:null,geo:{},mat:{},scn:null,cam:null,ents:[],spec:null,hemi:null,sun:null};
+const G3=(k,f)=>F3.geo[k]||(F3.geo[k]=f()),M3=(k,f)=>F3.mat[k]||(F3.mat[k]=f());
+const phong=(c,s=30)=>M3('p'+c+s,()=>new THREE.MeshPhongMaterial({color:c,shininess:s,specular:0x333333}));
+const lam=c=>M3('l'+c,()=>new THREE.MeshLambertMaterial({color:c}));
+function mesh3(g,m,cast=true){const x=new THREE.Mesh(g,m);x.castShadow=cast;x.receiveShadow=true;return x}
+const SPH=()=>G3('sph',()=>new THREE.SphereGeometry(1,16,12)),CYL=()=>G3('cyl',()=>new THREE.CylinderGeometry(.5,.5,1,6));
+function seg3(m,a,b){const T=THREE,d=new T.Vector3().subVectors(b,a),l=d.length();m.position.copy(a).addScaledVector(d,.5);m.scale.set(m.userData.w,l,m.userData.w);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
+function f3init(){if(F3.r)return true;try{const T=THREE,cv3=$('cv3');F3.r=new T.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'low-power'});F3.r.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  F3.r.shadowMap.enabled=true;F3.r.shadowMap.type=T.PCFSoftShadowMap;
+  // lawn texture, painted once
+  const tc=document.createElement('canvas');tc.width=tc.height=512;const g=tc.getContext('2d');g.fillStyle='#8cbf42';g.fillRect(0,0,512,512);let q=7;const R=()=>(q=q*16807%2147483647)/2147483647;
+  for(let i=0;i<30;i++)ell(g,R()*512,R()*512,40+R()*60,30+R()*40,i%2?'#9bcb4d40':'#7fb23650',R()*3);
+  g.lineCap='round';for(let i=0;i<2600;i++){const x=R()*512,y=R()*512,h=6+R()*8;g.strokeStyle=['#6fa32c','#a9d75c','#7db238','#5e9426'][i%4];g.lineWidth=1.4;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+1,y-h*.6,x+(R()-.5)*8,y-h);g.stroke()}
+  for(let i=0;i<14;i++){const x=R()*512,y=R()*512;if(i%3){for(let k=0;k<3;k++)ell(g,x+Math.cos(k*2.1)*5,y+Math.sin(k*2.1)*5,5,4.5,'#5c9427')}else{for(let k=0;k<8;k++)ell(g,x+Math.cos(k*.785)*6,y+Math.sin(k*.785)*6,4,2,'#fff',k*.785);ell(g,x,y,3.4,3.4,'#ffc91f')}}
+  const tex=new T.CanvasTexture(tc);tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.set(5,5.5);tex.anisotropy=Math.min(8,F3.r.capabilities.getMaxAnisotropy());F3.lawn=new T.MeshLambertMaterial({map:tex});
+  return true}catch(e){F3.r=null;return false}}
+// ---- builders ----
+function ant3(o,k,sc=1,crown){const T=THREE,a=new T.Group(),b=new T.Group();a.add(b);const bm=phong(COL[o],80),dm=phong(DARK[o],40),eye=phong('#111111',90);
+  const part=(x,y,z,sx,sy,sz,m,cast=true)=>{const p=mesh3(SPH(),m,cast);p.position.set(x,y,z);p.scale.set(sx,sy,sz);b.add(p);return p};
+  if(k==='u'){for(const [x,r] of [[-9,2.2],[-5.5,3],[-1.5,3.8]])part(x,0,0,r,r*.7,r,lam('#7a4a24'));part(2.6,0,0,3.6,2.4,3.4,lam('#6b4426'));part(5.4,1.4,0,1.9,1.6,1.8,bm);for(const s of [1,-1])part(6.2,2.2,s*1,.45,.45,.45,eye,false);a.userData={k,o,b,legs:[],wings:[]};a.scale.setScalar(sc);return a}
+  part(-5.2,0,0,3.6,2.8,2.9,bm);part(-2.2,0,0,.9,.8,.8,dm);part(.4,0,0,2.2,1.4,1.4,bm);part(3.8,.2,0,1.9,1.6,1.8,bm);for(const s of [1,-1])part(4.7,.9,s*1.1,.45,.45,.45,eye,false);
+  part(-6.3,1.3,-.8,1.3,.6,.9,phong('#ffffff',90),false).material=M3('shine',()=>new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35}));
+  const legs=[],seg=()=>{const m=mesh3(CYL(),dm,false);m.userData.w=.45;b.add(m);return m};
+  for(let i=0;i<3;i++)for(const s of [1,-1])legs.push({i,s,u:seg(),l:seg()});
+  const ant=[];for(const s of [1,-1])ant.push({s,u:seg(),l:seg()});
+  const wings=[];if(k==='f'){const wm=M3('wing',()=>new T.MeshPhongMaterial({color:0xf4fbff,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false,shininess:90}));
+    const wg=G3('wingG',()=>{const g=new T.PlaneGeometry(2.6,8);g.rotateX(-Math.PI/2);g.translate(-.6,0,4);return g});
+    for(const s of [1,-1])for(const f of [0,1]){const p=new T.Group();p.position.set(f?.9:-.3,1.2,s*.6);const w=new T.Mesh(wg,wm);w.scale.set(f?1:.75,1,s*(f?1:.8));p.add(w);p.rotation.y=s*(f?-.35:-.75);b.add(p);wings.push({p,s})}}
+  if(crown){const cm=phong('#ffc91f',100);const band=mesh3(G3('crown',()=>new T.CylinderGeometry(1.3,1.5,.9,10,1,true)),cm);band.position.set(3.9,2,0);b.add(band);
+    for(let i=0;i<5;i++){const cn=mesh3(G3('cone',()=>new T.ConeGeometry(.45,1.4,5)),cm);const an=i*1.2566;cn.position.set(3.9+Math.cos(an)*1.35,2.9,Math.sin(an)*1.35);b.add(cn)}}
+  a.userData={k,o,b,legs,ant,wings};a.scale.setScalar(sc);return a}
+function poseAnt(a,x,y,r,t,move=1){const T=THREE,U=a.userData;a.position.set(x-180,0,y-250);a.rotation.y=-r;
+  if(U.k==='u'){U.b.position.y=Math.abs(Math.sin(t*9+x))*.5;return}
+  const fly=U.k==='f',h=fly?16+Math.sin(t*3+x*.1)*1.5:2.6;U.b.position.y=h;
+  const ph=t*11*move,V=(x,y,z)=>new T.Vector3(x,y,z);
+  for(const L of U.legs){const sw=fly?0:Math.sin(ph+((L.i%2===0)===(L.s>0)?0:Math.PI))*1.5,hx=-.6+L.i*1.1,dx=[1.8,.4,-1.8][L.i];
+    const hip=V(hx,0,L.s*.8),knee=fly?V(hx+dx*.4,-.6,L.s*2.6):V(hx+dx*.5+sw*.4,1.4,L.s*3.4),foot=fly?V(hx+dx*.8,-1.8,L.s*2.2):V(hx+dx+sw,-h+.2,L.s*5.4);seg3(L.u,hip,knee);seg3(L.l,knee,foot)}
+  for(const A of U.ant){const s=A.s,w=Math.sin(t*4+s)*.3;seg3(A.u,V(5.2,.9,s*.5),V(6.8,2.6,s*1.4));seg3(A.l,V(6.8,2.6,s*1.4),V(8.6,2+w,s*2.6))}
+  for(const W of U.wings)W.p.rotation.x=W.s*(.15+Math.sin(t*38)*.55)}
+function nest3(x,y,o,t,l=1){const T=THREE,g=new T.Group(),R=(17+l*2.5)*1.05;g.position.set(x-180,0,y-250);
+  const add=(geo,m,px=0,py=0,pz=0,sx=1,sy=1,sz=1,cast=true)=>{const p=mesh3(geo,m,cast);p.position.set(px,py,pz);p.scale.set(sx,sy,sz);g.add(p);return p};
+  const dome=G3('dome',()=>new T.SphereGeometry(1,32,14,0,Math.PI*2,0,Math.PI/2)),disc=G3('disc',()=>{const d=new T.CircleGeometry(1,32);d.rotateX(-Math.PI/2);return d});
+  if(t==='hill'){add(dome,lam('#9a6534'),0,0,0,R,R*.62,R);for(let i=0;i<16;i++){const a=i*2.4+x,d=R*(.35+((i*37)%10)/16);add(SPH(),lam(i%2?'#b47a42':'#8a5a2e'),Math.cos(a)*d,R*.62*Math.sqrt(Math.max(0,1-(d/R)**2))*.95,Math.sin(a)*d,2.2,1.4,2.2)}
+    for(let i=0;i<l;i++){const a=i*2.1-1.2,d=l>1?R*.38:0;add(disc,lam('#1e1008'),Math.cos(a)*d,R*.62*Math.sqrt(1-(d/R)**2)+.15,Math.sin(a)*d,3.6,1,3.6,false)}}
+  if(t==='burrow'){add(G3('tor',()=>{const q=new T.TorusGeometry(1,.55,12,28);q.rotateX(Math.PI/2);return q}),lam('#6b4426'),0,1,0,R*.62,R*.32,R*.62);add(disc,lam('#120a04'),0,.6,0,R*.42,1,R*.42,false)}
+  if(t==='wing'){add(G3('stump',()=>new T.CylinderGeometry(.9,1,1,32)),lam('#7a4e2a'),0,4,0,R,8,R);add(disc,lam('#e8c48c'),0,8.05,0,R*.88,1,R*.88,false);
+    for(let i=1;i<4;i++)add(G3('rng',()=>{const q=new T.TorusGeometry(1,.03,4,40);q.rotateX(Math.PI/2);return q}),lam('#b98a52'),0,8.1,0,R*.22*i,1,R*.22*i,false);
+    for(const s of [1,-1])add(SPH(),phong('#ffffff',90),0,9,s*6,3,.5,6.5)}
+  if(t==='post'){add(dome,lam('#4c6b1d'),0,0,0,R*.85,R*.55,R*.85);const n=12+l*2;for(let i=0;i<n;i++){const a=i*6.283/n,cn=add(G3('spk',()=>new T.ConeGeometry(2,10,6)),lam('#3e5a15'),Math.cos(a)*R*.8,3,Math.sin(a)*R*.8);cn.rotation.set(Math.sin(a)*1.1,0,-Math.cos(a)*1.1)}
+    for(let i=0;i<l;i++)add(SPH(),M3('glow',()=>new T.MeshBasicMaterial({color:0xe9ff6b})),(i-(l-1)/2)*6,R*.55,0,2.2,2.2,2.2,false)}
+  if(t==='leaf'){for(let i=0;i<6;i++){const a=i*1.047,lf=add(SPH(),lam(i%2?'#2f7d32':'#49a03f'),Math.cos(a)*11,3,Math.sin(a)*11,12,1.3,5.5);lf.rotation.set(0,-a,.28)}for(let i=0;i<5;i++)add(SPH(),lam('#fff6e0'),Math.cos(i*1.26)*4.5,4.5,Math.sin(i*1.26)*4.5,3.2,2.6,3.2)}
+  const ring=add(G3('ring',()=>{const q=new T.TorusGeometry(1,.075,8,48);q.rotateX(Math.PI/2);return q}),phong(COL[o],60),0,1.4,0,R+4,22,R+4,false);
+  g.userData={ring,o,R};return g}
+function water3(L,scn){const T=THREE,rib=(pts,wd,y,m)=>{const P=[[pts[0][0]-320,pts[0][1]],...pts,[pts.at(-1)[0]+320,pts.at(-1)[1]]],v=[],ix=[];
+    P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),nx=-dy/l*wd/2,ny=dx/l*wd/2;v.push(p[0]+nx-180,y,p[1]+ny-250,p[0]-nx-180,y,p[1]-ny-250);if(i)ix.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)});
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();const me=mesh3(g,m,false);scn.add(me)};
+  const wm=M3('water',()=>new T.MeshPhongMaterial({color:0x2f86b8,shininess:50,specular:0x446677,transparent:true,opacity:.95}));
+  for(const r of [L.water,L.water2])if(r){rib(r[0],r[1]+12,.2,lam('#8f7040'));rib(r[0],r[1],.5,wm)}
+  const el=(e,y,m,o=0)=>{const p=mesh3(G3('disc',()=>{const d=new T.CircleGeometry(1,32);d.rotateX(-Math.PI/2);return d}),m,false);p.position.set(e[0]-180,y,e[1]-250);p.scale.set(e[2]+o,1,e[3]+o);scn.add(p)};
+  for(const e of L.pond||[]){el(e,.2,lam('#8f7040'),6);el(e,.5,wm)}
+  for(const e of L.land||[]){if((L.pond||[]).some(p=>inE(e[0],e[1],p))){el(e,.7,lam('#8f7040'),4);el(e,.9,F3.lawn)}else for(const o of [-9,0,9]){const lg=mesh3(G3('log',()=>{const c=new T.CylinderGeometry(3.2,3.2,1,10);c.rotateX(Math.PI/2);return c}),lam('#96653a'));lg.position.set(e[0]+o-180,2.6,e[1]-250);lg.scale.set(1,1,e[3]*2+8);scn.add(lg)}}
+  for(const e of L.rocks||[]){const r=mesh3(G3('rock',()=>new T.IcosahedronGeometry(1,1)),M3('rockm',()=>new T.MeshLambertMaterial({color:0x8d8f96,flatShading:true})));r.position.set(e[0]-180,e[3]*.25,e[1]-250);r.scale.set(e[2],e[3]*.7,e[3]);scn.add(r)}}
+// ---- one scene ----
+function build3(F,S){const T=THREE,V=S.v,scn=new T.Scene();scn.background=new T.Color(0xcfe9a8);scn.fog=new T.Fog(0xcfe9a8,420,1000);
+  F3.hemi=new T.HemisphereLight(0xfff6e0,0x4f6f24,.5);scn.add(F3.hemi);const sun=F3.sun=new T.DirectionalLight(0xfff1d6,.72);sun.position.set(-160,300,120);sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-330,right:330,top:330,bottom:-330,near:10,far:900});sun.shadow.bias=-.0008;scn.add(sun);
+  const gr=mesh3(G3('ground',()=>{const p=new T.PlaneGeometry(1400,1500);p.rotateX(-Math.PI/2);return p}),F3.lawn,false);scn.add(gr);water3(F.L,scn);
+  const E=[];
+  for(const n of V.nests||[]){const g=nest3(n[0],n[1],n[2],n[3],n[4]);scn.add(g);E.push({type:'n',g,own:n[5]})}
+  for(const m of V.m||[]){const [o,k,ax,ay,bx,by,n,sp,gap,delay,gone]=m,list=[];for(let i=0;i<n;i++){const a=ant3(o,k);scn.add(a);list.push(a)}E.push({type:'m',list,ax,ay,bx,by,sp,gap,delay,gone})}
+  for(const q of V.ci||[]){const [o,k,cx,cy,n,rad,sp]=q,list=[];for(let i=0;i<n;i++){const a=ant3(o,k);scn.add(a);list.push(a)}E.push({type:'c',list,cx,cy,rad,sp})}
+  if(V.pip){const a=ant3(1,'g',1.8,1);scn.add(a);E.push({type:'p',a,f:V.pip})}
+  for(const s of V.spit||[]){const b=mesh3(SPH(),M3('glow',()=>new T.MeshBasicMaterial({color:0xe9ff6b})),false);b.scale.setScalar(2);scn.add(b);E.push({type:'s',b,s})}
+  if(V.sparkle){const list=[];for(let i=0;i<10;i++){const b=mesh3(SPH(),M3('spark',()=>new T.MeshBasicMaterial({color:0xfff6c8})),false);scn.add(b);list.push(b)}E.push({type:'k',list,c:V.sparkle})}
+  F3.scn=scn;F3.ents=E;F3.spec=V;F3.cam=F3.cam||new T.PerspectiveCamera(42,1,1,2200)}
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x);
+function render3(t,d){const T=THREE,V=F3.spec,r=F3.r,wr=$('wrap').getBoundingClientRect(),W=Math.round(wr.width),H=Math.round(wr.height);
+  if(r.domElement.width!==Math.round(W*r.getPixelRatio())||r.domElement.height!==Math.round(H*r.getPixelRatio())){r.setSize(W,H,false)}F3.cam.aspect=W/H;F3.cam.updateProjectionMatrix();
+  const S=FILMS[st.i].sc[st.s],e=ease(t/(S.d+1.5)),C=V.cam,lb=C.lb||C.la,P=(a,b)=>a+(b-a)*e;
+  F3.cam.position.set(P(C.a[0],C.b[0])-180,P(C.a[2],C.b[2]),P(C.a[1],C.b[1])-250);F3.cam.lookAt(P(C.la[0],lb[0])-180,4,P(C.la[1],lb[1])-250);
+  for(const E of F3.ents){
+    if(E.type==='n'&&E.own){const o=E.own(t);if(o!==E.g.userData.o){E.g.userData.o=o;E.g.userData.ring.material=phong(COL[o],60);E.g.userData.pop=.4}if(E.g.userData.pop>0){E.g.userData.pop-=d;E.g.scale.setScalar(1+E.g.userData.pop*.3)}}
+    if(E.type==='m'){const L=Math.hypot(E.bx-E.ax,E.by-E.ay),r=Math.atan2(E.by-E.ay,E.bx-E.ax);E.list.forEach((a,i)=>{const dd=(t-(E.delay||0))*E.sp-i*E.gap,s=(i%3-1)*7,x=E.ax+(E.bx-E.ax)*dd/L-Math.sin(r)*s,y=E.ay+(E.by-E.ay)*dd/L+Math.cos(r)*s;
+      a.visible=dd>=0&&dd<=L&&!(E.gone&&E.gone(x,y));if(a.visible)poseAnt(a,x,y,r,t+i*.37,E.sp/30)})}
+    if(E.type==='c')E.list.forEach((a,i)=>{const an=t*E.sp+i*6.283/E.list.length;poseAnt(a,E.cx+Math.cos(an)*E.rad,E.cy+Math.sin(an)*E.rad*.8,an+(E.sp>0?1.571:-1.571),t+i*.5,Math.abs(E.sp)*2)});
+    if(E.type==='p'){const [x,y,r,mv]=E.f(t);poseAnt(E.a,x,y,r,t,mv??1)}
+    if(E.type==='s'){const [fx,fy,tx2,ty2,ev]=E.s,q=(t%ev)/ev;E.b.position.set(fx+(tx2-fx)*q-180,10+Math.sin(q*Math.PI)*12,fy+(ty2-fy)*q-250)}
+    if(E.type==='k')E.list.forEach((b,i)=>{const a=i*.63+t*.3,q=(Math.sin(t*3+i*2)+1)/2;b.position.set(E.c[0]+Math.cos(a)*75-180,6+q*8,E.c[1]+Math.sin(a)*60-250);b.scale.setScalar(.5+q*1.3)})}
+  if(V.sun){const k=Math.min(1,t/5);F3.sun.color.setRGB(1,.94-.25*k,.84-.45*k);F3.hemi.color.setRGB(1,.96-.2*k,.88-.4*k);F3.scn.fog.color.setRGB(.81+.15*k,.91-.15*k,.66-.2*k);F3.scn.background.copy(F3.scn.fog.color)}
+  r.render(F3.scn,F3.cam)}
+// camera: a = start [x, y, height], b = end, la/lb = where it looks (garden coordinates)
+const nearPost=(px,py)=>(x,y)=>Math.hypot(x-px,y-py)<76;
+const V3=[
+ [{nests:[[180,270,1,'hill',2]],ci:[[1,'g',180,270,7,46,.5]],cam:{a:[180,560,170],b:[180,400,80],la:[180,270]}},
+  {nests:[[110,390,1,'hill',2],[260,150,0,'hill',1]],m:[[1,'g',110,390,260,150,5,26,16,1.2]],pip:t=>{const p=Math.min(1,t*26/283);return[110+150*p,390-240*p,Math.atan2(-240,150),p<1?1:0]},cam:{a:[40,470,70],b:[190,320,80],la:[110,390],lb:[260,170]}},
+  {nests:[[180,80,2,'hill',2],[180,260,0,'hill',1,t=>t>5.9?2:0],[180,435,1,'hill',2]],m:[[2,'g',180,80,180,260,9,30,13,0]],cam:{a:[340,330,120],b:[300,230,80],la:[180,200],lb:[180,240]}},
+  {m:[[1,'g',-20,170,380,170,4,34,22,0],[1,'f',-20,250,380,250,4,56,22,0],[1,'u',-20,330,380,330,4,22,22,0]],cam:{a:[60,430,42],b:[170,415,38],la:[150,262],lb:[230,262]}},
+  {nests:[[180,430,1,'hill',2],[90,270,0,'hill',1,t=>t>4.3?1:0],[270,270,0,'wing',1,t=>t>3.2?1:0],[180,110,0,'hill',1]],m:[[1,'g',180,430,90,270,6,42,13,0],[1,'f',180,430,270,270,6,60,13,0]],cam:{a:[180,560,90],b:[180,560,300],la:[180,380],lb:[180,250]}}],
+ [{nests:[[270,420,1,'wing',1],[270,90,0,'hill',1,t=>t>6.8?1:0],[75,420,1,'hill',1],[75,90,0,'hill',1]],m:[[1,'g',75,420,75,90,6,26,13,0],[1,'f',270,420,270,90,8,50,14,0]],cam:{a:[-60,300,60],b:[-50,200,110],la:[180,260]}},
+  {nests:[[220,120,2,'post',2],[110,420,1,'hill',2]],m:[[1,'g',110,420,220,120,9,30,13,0,nearPost(220,120)]],spit:[[220,120,220-110/317*76,120+300/317*76,.6]],cam:{a:[340,-30,85],b:[310,15,65],la:[170,270]}},
+  {nests:[[180,330,1,'post',2],[180,450,1,'hill',2],[180,60,2,'hill',2]],m:[[2,'g',180,60,180,450,12,30,13,0,nearPost(180,330)]],spit:[[180,330,180,254,.6]],pip:()=>[120,440,-1.2,0],cam:{a:[50,520,80],b:[100,480,55],la:[180,300]}}],
+ [{nests:[[180,440,1,'burrow',1],[180,80,0,'hill',1,t=>t>7.4?1:0]],m:[[1,'u',180,440,180,80,6,48,16,0]],cam:{a:[330,330,70],b:[310,170,80],la:[180,300],lb:[180,140]}},
+  {nests:[[180,330,1,'leaf',1]],ci:[[1,'g',180,330,10,50,1.3]],sparkle:[180,330],cam:{a:[180,460,70],b:[310,390,70],la:[180,330]}},
+  {nests:[[60,400,2,'hill',2],[300,400,3,'hill',2],[180,330,0,'hill',1,t=>t>4.5?3:0],[180,80,1,'hill',2]],m:[[2,'g',60,400,180,330,8,32,13,0],[3,'g',300,400,180,330,10,32,13,0]],cam:{a:[180,530,60],b:[180,480,95],la:[180,350]}}],
+ [{nests:[[60,440,1,'hill',2],[300,440,2,'hill',2],[60,60,3,'hill',2],[300,60,4,'hill',2],[180,250,0,'leaf',1]],m:[[4,'f',300,60,180,250,8,30,13,0],[4,'g',300,60,300,330,6,22,13,0]],cam:{a:[400,-80,150],b:[340,10,100],la:[250,150],lb:[220,220]}},
+  {nests:[[180,440,1,'hill',3]],ci:[[1,'g',180,330,7,48,.5],[1,'f',180,330,5,80,-.4]],pip:t=>[180,330,-1.571+Math.sin(t)*.3,.3],cam:{a:[140,235,32],b:[215,250,48],la:[180,330]}}],
+ [{nests:[[60,440,1,'hill',2],[300,440,1,'wing',2],[60,60,1,'burrow',2],[300,60,4,'hill',2,t=>t>2?1:4],[180,250,1,'leaf',1]],ci:[[1,'g',60,440,5,40,.3],[1,'f',300,440,4,42,-.3]],cam:{a:[180,720,420],b:[180,620,460],la:[180,250]}},
+  {ci:[[1,'f',180,250,7,95,.35]],pip:()=>[180,250,-1.571,0],sun:1,cam:{a:[180,430,60],b:[180,350,38],la:[180,250]}}]];
+FILMS.forEach((F,i)=>F.sc.forEach((S,j)=>S.v=V3[i][j]));
+// Android back key (MainActivity calls this): close a dialog, open the menu, or leave the app from the home screen
+window.hwBack=()=>{if(mode==='story'&&!dlg.open){endStory();return'ok'}if(dlg.open){if(firstLang||picking)return'ok';if(mode==='done'){$('d').click();return'ok'}if(mode==='play'&&$('a')){$('a').click();return'ok'}shut();return'ok'}if(mode==='play'&&aim){aim=false;hud();return'ok'}if(mode==='play'){$('leave').click();return'ok'}return'exit'};
+dlg.addEventListener('cancel',e=>{if(mode==='done'||firstLang||picking)e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{Music.hide(document.hidden);Film.hide(document.hidden);if(document.hidden&&mode==='play'){paused=true;hud()}});
+function frame(now){const d=Math.min(.1,(now-last)/1000||0);last=now;
+  if(mode==='story'){if(!dlg.open){clock+=d;storyFrame(d)}if(now-ui>250){ui=now;hud()}requestAnimationFrame(frame);return}
+  if(!paused&&!(dlg.open&&mode==='play')){clock+=d;if(mode==='play')for(let t=d*DIFF[w.diff].speed;t>0;t-=.05)step(w,Math.min(t,.05))}
+  if(mode==='play')for(const f of w.log)if(!f.seen){f.seen=1;if(f.o!==1){say(tx('foeUse')(tx('pn')[f.P]));hud()}}
+  if(noteT>0&&(noteT-=d)<=0){note='';hud()}
+  if(mode==='play'&&w.over)ended();
+  paint();if(now-ui>250){ui=now;hud()}requestAnimationFrame(frame)}
+const ro=new ResizeObserver(()=>w&&paintGarden());
+const start=d=>{musBtn();if(d&&Number.isInteger(d.won)){P.won=Math.max(P.won,Math.min(LV.length,d.won))}if(P.lang)document.documentElement.lang=P.lang;musBtn();home();ro.observe($('wrap'));requestAnimationFrame(frame);if(!P.lang)pickLang(true);else if(!P.seen)playStory(0)};
+window.claude?.hot?.snapshot?.(()=>P);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}</script>
+</body></html>

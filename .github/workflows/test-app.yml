@@ -1,0 +1,48 @@
+# Builds the "Hill and Wing Test" app: a shell you install once.
+# It loads the game live from GitHub Pages (docs/index.html), so game changes need no new install.
+name: Test app (APK)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'package*.json', 'capacitor.config.json', '.github/workflows/test-app.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - name: Install Capacitor
+        run: npm ci
+      - name: Turn the app into the live test shell
+        run: |
+          URL="https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+          jq --arg u "$URL" '.appName="Hill and Wing Test" | .server={url:$u, cleartext:false}' capacitor.config.json > c.json && mv c.json capacitor.config.json
+          sed -i 's#<string name="app_name">Hill and Wing</string>#<string name="app_name">HW Test</string>#; s#<string name="title_activity_main">Hill and Wing</string>#<string name="title_activity_main">HW Test</string>#' android/app/src/main/res/values/strings.xml
+          sed -i 's#    buildTypes {#    buildTypes {\n        debug { applicationIdSuffix ".test" }#' android/app/build.gradle
+          cat capacitor.config.json
+      - name: Copy web files into the Android project
+        run: npx cap sync android
+      - name: Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37" > /dev/null || true
+      - name: Build
+        run: |
+          mkdir -p ~/.android && cp android/test-debug.keystore ~/.android/debug.keystore
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+      - name: Publish as download
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk hill-and-wing-test.apk
+          gh release delete test-app -y --cleanup-tag || true
+          gh release create test-app hill-and-wing-test.apk --prerelease --title "Test app" --notes "Install once. The game loads live from GitHub Pages, so new versions appear on the next start."

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hill and Wing</string>
+    <string name="title_activity_main">Hill and Wing</string>
+    <string name="package_name">me.loertscher.hillandwing</string>
+    <string name="custom_url_scheme">me.loertscher.hillandwing</string>
+</resources>

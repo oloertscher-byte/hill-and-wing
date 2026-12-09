@@ -1,0 +1,6 @@
+{
+  "appId": "me.loertscher.hillandwing",
+  "appName": "Hill and Wing",
+  "webDir": "www",
+  "android": { "backgroundColor": "#2c180c" }
+}
