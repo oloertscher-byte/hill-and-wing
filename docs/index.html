@@ -119,6 +119,11 @@ dialog .mx{width:46px;min-height:46px;height:46px;margin:0;border-radius:50%;bac
 .mbody{margin:0 8px 8px;background:linear-gradient(#f3dcae,#e3c07f);border-radius:14px;padding:6px 16px 16px;box-shadow:inset 0 3px 6px #0004}
 .mbody button{min-height:56px;margin-top:12px;background:linear-gradient(#ffe27a,#f2b42a);border:3px solid #2a170b;border-radius:14px;color:#3b2213;font-weight:800;font-size:17px;text-transform:uppercase;letter-spacing:.5px;box-shadow:0 4px 0 #9a6410}
 dialog .mbody button.go{background:linear-gradient(#a6e07a,#5fae3e);box-shadow:0 4px 0 #2f6a22;color:#1d3a0e}
+#home h1{display:flex;align-items:center;gap:8px;margin-bottom:4px!important}
+#home h1 .ch b{font-size:26px}
+#home h1 .ch{flex:1;display:flex;flex-direction:column;line-height:1;min-width:0}
+#home h1 .ch small{font-size:13px;font-weight:600;color:#f1e4d8;text-shadow:none;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home h1 .cp{flex:none;width:34px;height:34px;min-height:0;border-radius:50%;padding:0;background:#ffd02e;color:#3b2213;font-size:24px;font-weight:800;line-height:1;box-shadow:0 3px 0 #9a6410}
 dialog{border:0;border-radius:20px;background:#fff8ea;color:var(--ink);width:min(90vw,400px);max-height:90%;overflow:auto;padding:22px 20px 20px;box-shadow:0 8px 0 #2a170b55,0 24px 50px #000a}
 dialog[open]{animation:pop .22s ease-out}
 dialog h2:focus{outline:none}
@@ -180,7 +185,10 @@ const UP=[0,10,20],SWAP=15,SPEED={g:25,f:42,u:16},FLY=.7;         // a flying an
 const DIFF={Relaxed:{every:8,margin:1.6,share:.6,make:.65,speed:.75,spray:14},Normal:{every:5,margin:1.3,share:.75,make:.95,speed:.85,spray:10},Hard:{every:2.8,margin:1.12,share:.9,make:1,speed:1,spray:8}};
 // Skills: from garden 2 on, each colony has one skill and may use it once per garden
 const POW=['scent','honey','rain','spray'],SPRAY=42,RAIN=8,HONEY=20,SCENT=15;   // spray radius, then seconds each effect lasts
-const CHARGE={scent:25,honey:35,rain:45,spray:60};   // seconds until a skill is ready, again after each use: the stronger, the longer
+const CHARGE={scent:25,honey:35,rain:45,spray:60,shield:25,feast:35,vines:40,harvest:55,glow:25,wind:35,roots:45,star:65};
+// Each hero brings four skills. Campaign 2 (Tamo the leafcutter) and campaign 3 (Luma the night flyer) use their own
+const POW2=['shield','feast','vines','harvest'],POW3=['glow','wind','roots','star'];
+const SHIELD=15,FEAST=12,VINES=6,VINE_R=46,GLOW=12,WIND=12,ROOTS=10,STAR_R=46;   // seconds until a skill is ready, again after each use: the stronger, the longer
 // nests: x, y, owner (0 nobody, 1 you, 2-4 rivals), type, level, ants. water: points + width. land: islands and twig bridges
 const LV=[
  {n:'First steps',tip:'Drag from your red nest to another nest.',nests:[[180,430,1,'hill',1,20],[85,325,0,'hill',1,5],[275,325,0,'hill',1,5],[180,240,0,'hill',1,9],[180,75,2,'hill',1,10]]},
@@ -193,6 +201,34 @@ const LV=[
  {n:'Two rivals',tip:'The navy and yellow colonies fight each other too.',up:1,swap:1,nests:[[180,440,1,'hill',2,25],[70,400,0,'hill',1,8],[290,400,0,'wing',1,8],[180,320,0,'post',1,12],[60,270,0,'hill',1,10],[300,270,0,'hill',1,10],[180,215,0,'hill',2,16],[60,75,2,'hill',2,22],[300,75,3,'hill',2,22],[180,90,0,'leaf',1,16],[70,170,0,'hill',1,8],[290,170,0,'hill',1,8]]},
  {n:'Two streams',tip:'Two bridges, and wings for everything else.',up:1,swap:1,nests:[[65,445,1,'hill',2,22],[200,445,1,'wing',1,12],[310,395,0,'burrow',1,10],[60,335,0,'hill',1,8],[180,350,0,'leaf',1,14],[60,235,0,'post',1,12],[180,250,0,'wing',1,14],[300,255,0,'post',1,12],[300,160,0,'hill',1,8],[180,145,0,'leaf',1,14],[50,110,0,'hill',1,10],[160,55,2,'wing',1,12],[295,55,2,'hill',2,24]],water:[[[-20,290],[120,296],[240,305],[380,312]],26],water2:[[[-20,190],[120,196],[240,203],[380,210]],26],land:[[62,293,16,26],[298,206,16,26]]},
  {n:'The whole lawn',tip:'Three rival colonies. Hold a corner, then spread.',up:1,swap:1,nests:[[60,440,1,'hill',2,30],[300,440,2,'hill',2,16],[60,60,3,'hill',2,16],[300,60,4,'hill',2,16],[180,430,0,'burrow',1,8],[180,70,0,'hill',1,8],[55,320,0,'wing',1,8],[305,320,0,'wing',1,8],[55,180,0,'wing',1,8],[305,180,0,'wing',1,8],[180,250,0,'leaf',1,10],[125,340,0,'post',1,12],[235,160,0,'post',1,12]],pond:[[180,250,66,52]],land:[[180,250,32,26]]}];
+// Campaigns 2 and 3: the same gardens seen anew. Tamo's autumn garden is mirrored and richer in leaves; Luma's night garden has more wings and stronger rivals
+const mirX=L=>{const m=e=>[360-e[0],...e.slice(1)],o={...L,nests:L.nests.map(n=>[360-n[0],...n.slice(1)])};
+  for(const k of ['rocks','pond','land'])if(L[k])o[k]=L[k].map(m);for(const k of ['water','water2'])if(L[k])o[k]=[L[k][0].map(p=>[360-p[0],p[1]]),L[k][1]];return o};
+const LV2_N=[['Fallen leaves','Fallende Blätter','Drag from your nest to the nests nearby. Autumn leaves cover the lawn.','Zieh von deinem Nest zu den Nestern in der Nähe. Herbstlaub bedeckt den Rasen.'],
+ ['The compost heap','Der Komposthaufen','The yellow colony lives in the warm compost. Upgrade your nests early.','Das gelbe Volk wohnt im warmen Kompost. Baue deine Nester früh aus.'],
+ ['Puddle crossing','Pfützen-Übergang','Flyers cross the rain puddle. Walkers take the twig bridge.','Flieger überqueren die Regenpfütze. Läufer nehmen die Zweigbrücke.'],
+ ['Pumpkin island','Kürbis-Insel','The island in the pond is only for wings.','Die Insel im Teich ist nur für Flügel.'],
+ ['Bramble posts','Brombeer-Posten','Thorn posts guard the path. Your leaf shield helps against them.','Dornenposten bewachen den Weg. Dein Blattschild hilft dagegen.'],
+ ['Under the roots','Unter den Wurzeln','Burrows dig under the water. Vines hold walkers and diggers.','Baue graben unter dem Wasser durch. Ranken halten Läufer und Gräber fest.'],
+ ['Leaf harvest','Blätterernte','Leaf gardens make all your ants stronger. Tamo loves them.','Blättergärten machen alle deine Ameisen stärker. Tamo liebt sie.'],
+ ['Two neighbours','Zwei Nachbarn','Two colonies, and they fight each other too.','Zwei Völker, und sie bekämpfen sich auch gegenseitig.'],
+ ['Rainy streams','Regenbäche','Two streams after the rain. Bridges and wings.','Zwei Bäche nach dem Regen. Brücken und Flügel.'],
+ ['The great harvest','Die grosse Ernte','Three colonies want the autumn garden. Hold a corner, then spread.','Drei Völker wollen den Herbstgarten. Halte eine Ecke, dann breite dich aus.']];
+const LV3_N=[['First glow','Erstes Leuchten','The night garden is quiet. Take the nests near you.','Der Nachtgarten ist still. Nimm die Nester bei dir.'],
+ ['Moonlit hills','Mondhügel','Upgrade your hill. Night colonies grow slowly but surely.','Baue deinen Hügel aus. Nachtvölker wachsen langsam, aber sicher.'],
+ ['Silver stream','Silberbach','Luma’s flyers love the night wind over the water.','Lumas Flieger lieben den Nachtwind über dem Wasser.'],
+ ['Lily island','Seerosen-Insel','Only wings reach the island. Root call takes empty nests at once.','Nur Flügel erreichen die Insel. Der Wurzelruf holt leere Nester sofort.'],
+ ['Sleeping thorns','Schlafende Dornen','Firefly light dazzles the rival thorn posts.','Glühlicht blendet die fremden Dornenposten.'],
+ ['Owl hollow','Eulenmulde','Diggers are safe from thorns, even at night.','Gräber sind vor Dornen sicher, auch in der Nacht.'],
+ ['Moth garden','Mottengarten','Leaf gardens glow in the moonlight. Take them.','Blättergärten schimmern im Mondlicht. Erobere sie.'],
+ ['Two shadows','Zwei Schatten','Two rival colonies prowl in the dark.','Zwei fremde Völker schleichen durchs Dunkel.'],
+ ['Starry streams','Sternenbäche','Two streams full of stars. A shooting star helps.','Zwei Bäche voller Sterne. Eine Sternschnuppe hilft.'],
+ ['Midnight','Mitternacht','Three colonies at midnight. The garden must sleep in peace.','Drei Völker um Mitternacht. Der Garten soll in Frieden schlafen.']];
+const LV2=LV.map((L,i)=>{const M=mirX(L);let j=0;return{...M,n:[LV2_N[i][0],LV2_N[i][1]],tip:[LV2_N[i][2],LV2_N[i][3]],pow:POW2,theme:'autumn',
+  nests:M.nests.map(n=>{const q=[...n];if(q[2]>1&&i<9)q[5]=Math.round(q[5]*1.15);else if(q[2]===0&&q[3]==='hill'&&i>=4&&j++%3===1)q[3]='leaf';return q})}});
+const LV3=LV.map((L,i)=>{let j=0;return{...L,n:[LV3_N[i][0],LV3_N[i][1]],tip:[LV3_N[i][2],LV3_N[i][3]],pow:POW3,theme:'night',
+  nests:L.nests.map(n=>{const q=[...n];if(q[2]>1)q[5]=Math.round(q[5]*1.25);else if(q[2]===0&&q[3]==='hill'&&j++%2===1)q[3]=i>=4&&j%4===1?'post':'wing';else if(q[2]===0)q[5]+=2;return q})}});
+const CAMPS=[LV,LV2,LV3];
 // Learning campaign: five short lessons. Each step shows a hint in the garden until its check is true
 const own=(w,f=()=>true)=>w.ns.filter(n=>n.o===1&&f(n)).length, used=(w,P)=>w.log.some(l=>l.o===1&&l.P===P);
 const TUT=[
@@ -218,6 +254,7 @@ const TUT=[
    ['Rain makes rival flying ants land for a while. Drag the rain onto the garden when blue ants fly.','Regen zwingt fremde Flugameisen eine Weile zu landen. Zieh den Regen aufs Feld, wenn blaue Ameisen fliegen.',w=>used(w,'rain')],
    ['Ant spray: drag it onto a group of rival ants. Careful, it hits your own ants too. An orange ring shows how long a skill still works.','Ameisenspray: Zieh es auf eine Gruppe fremder Ameisen. Vorsicht, es trifft auch deine eigenen. Ein oranger Ring zeigt, wie lange eine Fähigkeit noch wirkt.',w=>used(w,'spray')],
    ['Now take every nest. The skills fill up again over time.','Erobere jetzt alle Nester. Die Fähigkeiten laden sich mit der Zeit wieder auf.',w=>false]]}];
+TUT.forEach(T=>T.tut=1);
 const inE=(x,y,e,p=0)=>((x-e[0])/(e[2]+p))**2+((y-e[1])/(e[3]+p))**2<1;
 const segD=(x,y,a,b)=>{const t=Math.max(0,Math.min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/((b[0]-a[0])**2+(b[1]-a[1])**2)));return Math.hypot(x-a[0]-t*(b[0]-a[0]),y-a[1]-t*(b[1]-a[1]))};
 function wet(L,x,y,p=0){
@@ -243,14 +280,14 @@ function world(k,diff='Normal',boost=null,L0=null){
   for(let i=0;i<W*H;i++)grid[i]=solid(L,(i%W+.5)*CELL,(Math.floor(i/W)+.5)*CELL)?1:0;
   const ns=L.nests.map((a,i)=>{const n={i,x:a[0],y:a[1],o:a[2],t:a[3],l:a[4],g:0,f:0,u:0,acc:0,cd:0,flash:0,seen:a[2]===1};n[TYPE[a[3]].k||'g']=a[5];return n});
   const walk=ns.map(()=>[]);ns.forEach((a,i)=>ns.forEach((b,j)=>{if(j>i){const p=findPath(L,grid,a,b);walk[i][j]=p;walk[j][i]=p&&[...p].reverse()}}));
-  const cd={};if(L0?L.skills:k>0)for(const o of [1,2,3,4]){cd[o]={};for(const q of POW)cd[o][q]=L.quick?(o===1?2:CHARGE[q]*1.5):CHARGE[q]}
-  return {k,L,ns,walk,us:[],shots:[],puffs:[],cd,rains:[],scent:{},log:[],t:0,diff,think:{},over:0,ai:[2,3,4],bo:boost,fx:[]};
+  const PW=L.pow||POW,cd={};if(L.tut?L.skills:k>0)for(const o of [1,2,3,4]){cd[o]={};for(const q of PW)cd[o][q]=L.quick?(o===1?2:CHARGE[q]*1.5):CHARGE[q]}
+  return {k,L,ns,walk,us:[],shots:[],puffs:[],cd,rains:[],scent:{},log:[],t:0,diff,think:{},over:0,ai:[2,3,4],bo:boost,fx:[],pow:PW,feast:{},wind:{},vines:[],glow:[]};
 }
 const tot=n=>n.g+n.f+n.u, shown=x=>Math.ceil(x-1e-6);
 const strong=(w,o)=>o?1+.2*Math.min(3,w.ns.filter(n=>n.o===o&&n.t==='leaf').length):1;
 // lasting upgrades bought with seeds: only your colony (1) gets them, e.g. {g:1.1,f:1,u:1,spd:1.04,make:1}
 const bo=(w,o,k)=>o===1&&w.bo?w.bo[k]||1:1;
-const tough=(w,n)=>strong(w,n.o)*(n.t==='post'?1.5:1)*(1+.1*(n.l-1));
+const tough=(w,n)=>(w.t<(n.shield||0)?2:1)*strong(w,n.o)*(n.t==='post'?1.5:1)*(1+.1*(n.l-1));
 const capOf=n=>TYPE[n.t].cap[n.l-1], reach=n=>60+8*n.l, SHOT=180;
 // where an ant is drawn (ants walk side by side, three abreast)
 const where=u=>{const e=Math.min(1,Math.hypot(u.x-u.p[0][0],u.y-u.p[0][1])/20);return{x:u.x-Math.sin(u.r)*u.s*e,y:u.y+Math.cos(u.r)*u.s*e}};
@@ -269,15 +306,25 @@ const ready=(w,o,P)=>!!w.cd[o]&&w.t>=w.cd[o][P];
 function usePow(w,o,P,a,b){if(!ready(w,o,P))return false;
   if(P==='spray')spray(w,o,a,b);else if(P==='rain')w.rains.push({o,until:w.t+RAIN});else if(P==='scent')w.scent[o]=w.t+SCENT;
   else if(P==='honey'){if(!a||a.o!==o||!TYPE[a.t].make)return false;a.honey=w.t+HONEY}
+  else if(P==='shield'){if(!a||a.o!==o)return false;a.shield=w.t+SHIELD}
+  else if(P==='feast')w.feast[o]=w.t+FEAST;
+  else if(P==='vines')w.vines.push({o,x:a,y:b,until:w.t+VINES});
+  else if(P==='harvest'){for(const n of w.ns)if(n.o===o&&TYPE[n.t].make)n[TYPE[n.t].k]+=4}
+  else if(P==='glow')w.glow.push({o,until:w.t+GLOW});
+  else if(P==='wind')w.wind[o]=w.t+WIND;
+  else if(P==='roots'){if(!a||a.o!==0||tot(a)>ROOTS)return false;a.o=o;a.acc=0;if(o===1)a.seen=true}
+  else if(P==='star'){for(const u of w.us)if(!u.dead&&u.o!==o&&u.k!=='u'&&u.wait<=0){const p=where(u);if(Math.hypot(p.x-a,p.y-b)<STAR_R)u.dead=1}w.us=w.us.filter(u=>!u.dead);
+    for(const n of w.ns)if(n.o&&n.o!==o&&Math.hypot(n.x-a,n.y-b)<STAR_R+8)for(const q of ['g','f','u'])n[q]*=.67;w.puffs.push({x:a,y:b,o,t:1.6,star:1})}
   w.cd[o][P]=w.t+CHARGE[P];w.log.push({o,P});return true}
-const grounded=(w,u)=>u.k==='f'&&w.rains.some(r=>r.o!==u.o&&w.t<r.until), sweet=(w,n)=>w.t<(n.honey||0), fast=(w,o)=>w.t<(w.scent[o]||0);
+const stuck=(w,u)=>u.k!=='f'&&w.vines.some(v=>v.o!==u.o&&w.t<v.until&&Math.hypot(u.x-v.x,u.y-v.y)<VINE_R), windy=(w,o)=>w.t<(w.wind[o]||0), dazzled=(w,n)=>w.glow.some(g=>g.o!==n.o&&w.t<g.until);
+const grounded=(w,u)=>(u.k==='f'&&w.rains.some(r=>r.o!==u.o&&w.t<r.until))||stuck(w,u), sweet=(w,n)=>w.t<(n.honey||0), fast=(w,o)=>w.t<(w.scent[o]||0);
 function pay(n,c){for(const k of ['g','u','f']){const x=Math.min(n[k],c);n[k]-=x;c-=x}}
 const canUp=n=>n.l<TYPE[n.t].max&&tot(n)>=UP[n.l]+1;
 function upgrade(n){if(!canUp(n))return false;pay(n,UP[n.l]);n.l++;return true}
 function swap(n,t){if(n.t===t||tot(n)<SWAP+1)return false;pay(n,SWAP);n.t=t;n.l=1;n.acc=0;const k=TYPE[t].k;if(k){const a=tot(n);n.g=n.f=n.u=0;n[k]=a}return true}
 function arrive(w,u){
   const n=w.ns[u.to];if(n.o===u.o){n[TYPE[n.t].k||u.k]++;return}   // your own nest: they join as the kind it makes
-  let a=(u.k==='f'?FLY:1)*strong(w,u.o)*bo(w,u.o,u.k)/tough(w,n);n.flash=.25;
+  let a=(u.k==='f'&&!windy(w,u.o)?FLY:1)*strong(w,u.o)*bo(w,u.o,u.k)/tough(w,n);n.flash=.25;
   for(const k of ['g','u']){const x=Math.min(n[k],a);n[k]-=x;a-=x}
   n.f=Math.max(0,n.f-a/FLY);
   if(tot(n)<1e-6){n.o=u.o;n.l=Math.max(1,n.l-1);n.g=n.f=n.u=0;n[TYPE[n.t].k||u.k]=1;n.acc=0;
@@ -286,13 +333,13 @@ function arrive(w,u){
 function step(w,dt,rnd=Math.random){
   if(w.over)return;w.t+=dt;
   for(const n of w.ns){n.flash=Math.max(0,n.flash-dt);const T=TYPE[n.t];
-    if(n.o&&T.make&&tot(n)<capOf(n)*(sweet(w,n)?1.5:1)){n.acc+=T.make[n.l-1]*dt*(n.o===1?bo(w,1,'make'):DIFF[w.diff].make)*(sweet(w,n)?2:1);while(n.acc>=1){n.acc--;n[T.k]++}}
+    if(n.o&&T.make&&tot(n)<capOf(n)*(sweet(w,n)?1.5:1)){n.acc+=T.make[n.l-1]*dt*(n.o===1?bo(w,1,'make'):DIFF[w.diff].make)*(sweet(w,n)?2:1)*(w.t<(w.feast[n.o]||0)?1.6:1);while(n.acc>=1){n.acc--;n[T.k]++}}
     // thorn post: spit at the nearest enemy ant that is not already doomed; it falls only when the spit lands
-    if(n.t==='post'&&n.o&&(n.cd-=dt)<=0){let b=null,d=reach(n);for(const u of w.us)if(u.o!==n.o&&u.k!=='u'&&u.wait<=0&&!u.dead&&!u.aim){const p=where(u),q=Math.hypot(p.x-n.x,p.y-n.y);if(q<d){d=q;b=u}}
+    if(n.t==='post'&&n.o&&(n.cd-=dt)<=0&&!(dazzled(w,n)&&(n.cd=.2))){let b=null,d=reach(n);for(const u of w.us)if(u.o!==n.o&&u.k!=='u'&&u.wait<=0&&!u.dead&&!u.aim){const p=where(u),q=Math.hypot(p.x-n.x,p.y-n.y);if(q<d){d=q;b=u}}
       if(b){n.cd=1.5/n.l;const hit=b.k==='g'||rnd()<.45;if(hit)b.aim=1;w.shots.push({x:n.x,y:n.y,u:b,hit,t:null})}else n.cd=.1}}
   const sp={};for(const o of [1,2,3,4])sp[o]=strong(w,o);
   for(const u of w.us){if(u.dead)continue;if(u.wait>0){u.wait-=dt;continue}
-    if(grounded(w,u))continue;let d=SPEED[u.k]*dt*sp[u.o]*bo(w,u.o,'spd')*(fast(w,u.o)?1.5:1);while(d>0&&u.i<u.p.length){const [X,Y]=u.p[u.i],l=Math.hypot(X-u.x,Y-u.y);if(l>.01)u.r=Math.atan2(Y-u.y,X-u.x);if(l<=d){u.x=X;u.y=Y;d-=l;u.i++}else{u.x+=(X-u.x)*d/l;u.y+=(Y-u.y)*d/l;d=0}}
+    if(grounded(w,u))continue;let d=SPEED[u.k]*dt*sp[u.o]*bo(w,u.o,'spd')*(fast(w,u.o)?1.5:1)*(u.k==='f'&&windy(w,u.o)?1.8:1);while(d>0&&u.i<u.p.length){const [X,Y]=u.p[u.i],l=Math.hypot(X-u.x,Y-u.y);if(l>.01)u.r=Math.atan2(Y-u.y,X-u.x);if(l<=d){u.x=X;u.y=Y;d-=l;u.i++}else{u.x+=(X-u.x)*d/l;u.y+=(Y-u.y)*d/l;d=0}}
     if(u.i>=u.p.length){arrive(w,u);u.dead=1;u.home=1}}
   for(const s of w.shots){if(s.t!==null){s.t-=dt;continue}if(s.u.home||s.u.dead){s.t=0;continue}
     const p=where(s.u),l=Math.hypot(p.x-s.x,p.y-s.y),m=SHOT*dt;
@@ -310,7 +357,16 @@ function think(w,o,D,rnd){
       if(best.v>=D.spray){usePow(w,o,'spray',best.p.x,best.p.y);return}}
     if(rd('rain')&&foe.filter(u=>u.k==='f').length>=D.spray*.6){usePow(w,o,'rain');return}
     if(rd('scent')&&air.filter(u=>u.o===o).length>=D.spray){usePow(w,o,'scent');return}
-    if(rd('honey')){const n=mine.filter(n=>TYPE[n.t].make).sort((a,b)=>b.l-a.l||tot(a)-tot(b))[0];if(n&&usePow(w,o,'honey',n))return}}
+    if(rd('honey')){const n=mine.filter(n=>TYPE[n.t].make).sort((a,b)=>b.l-a.l||tot(a)-tot(b))[0];if(n&&usePow(w,o,'honey',n))return}
+    const makers=mine.filter(n=>TYPE[n.t].make),walk=w.us.filter(u=>u.wait<=0),best=(list,r)=>{let B=null;for(const a of list){const p=where(a);let v=0;for(const u of list){const q=where(u);if(Math.hypot(q.x-p.x,q.y-p.y)<r*.85)v++}if(!B||v>B.v)B={v,p}}return B};
+    if(rd('shield')){const n=mine.map(n=>[n,w.us.filter(u=>u.to===n.i&&u.o!==o).length]).filter(x=>x[1]>tot(x[0])*.5&&x[1]>=4).sort((a,b)=>b[1]-a[1])[0];if(n&&usePow(w,o,'shield',n[0]))return}
+    if(rd('feast')&&makers.length>=2){usePow(w,o,'feast');return}
+    if(rd('harvest')&&makers.length>=2){usePow(w,o,'harvest');return}
+    if(rd('vines')){const B=best(walk.filter(u=>u.o!==o&&u.k!=='f'),VINE_R);if(B&&B.v>=D.spray*.8){usePow(w,o,'vines',B.p.x,B.p.y);return}}
+    if(rd('glow')&&w.ns.some(n=>n.t==='post'&&n.o&&n.o!==o)&&walk.filter(u=>u.o===o).length>=D.spray*.5){usePow(w,o,'glow');return}
+    if(rd('wind')&&walk.filter(u=>u.o===o&&u.k==='f').length>=D.spray*.5){usePow(w,o,'wind');return}
+    if(rd('roots')){const n=w.ns.filter(n=>n.o===0&&tot(n)<=ROOTS).sort((a,b)=>Math.min(...mine.map(m=>Math.hypot(m.x-a.x,m.y-a.y)))-Math.min(...mine.map(m=>Math.hypot(m.x-b.x,m.y-b.y))))[0];if(n&&usePow(w,o,'roots',n))return}
+    if(rd('star')){const B=best(air.filter(u=>u.o!==o),STAR_R);if(B&&B.v>=D.spray){usePow(w,o,'star',B.p.x,B.p.y);return}}}
   const power=(a,b)=>((w.walk[a.i][b.i]?a.g:0)+a.f*FLY+a.u)*strong(w,o),dist=(a,b)=>{const s=Math.hypot(a.x-b.x,a.y-b.y);return a.u>a.g&&a.u>a.f?s*SPEED.g/SPEED.u:a.f>a.g||!w.walk[a.i][b.i]?s*.6:len(w.walk[a.i][b.i])};
   const danger=n=>w.us.filter(u=>u.to===n.i&&u.o!==n.o).reduce((s,u)=>s+(u.k==='f'?FLY:1)*strong(w,u.o),0)-tot(n)*tough(w,n)-w.us.filter(u=>u.to===n.i&&u.o===n.o).length;
   const hurt=mine.filter(n=>danger(n)>0).sort((a,b)=>danger(b)-danger(a))[0];
@@ -513,21 +569,24 @@ function makeSong(style, sr) {
 const OPEN_ALL=true;
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),KEY='hill-and-wing';
 const COL=['#efe3cf','#d52b1e','#24346e','#ffc91f','#8b3fc9'],DARK=['#8a7a62','#7d0f08','#0e1738','#7a5800','#4a1476'];
-let P={won:0,diff:'Relaxed',music:true,lang:null,seen:false,stars:[],seeds:0,upg:{},own:[],deco:[],tut:0,ver:''},w,mode='home',paused=false,share=.5,sel=-1,drag=null,ptr=null,bg=null,V={s:1,x:0,y:0,d:1},last=0,ui=0,clock=0;
-try{const d=JSON.parse(localStorage.getItem(KEY));if(d){P.won=Math.max(0,Math.min(LV.length,d.won|0));if(DIFF[d.diff])P.diff=d.diff;if(typeof d.music==='boolean')P.music=d.music;if(d.lang==='en'||d.lang==='de')P.lang=d.lang;if(d.seen===true)P.seen=true;if(typeof d.ver==='string')P.ver=d.ver;if(Number.isFinite(d.tut))P.tut=Math.max(0,Math.min(5,d.tut|0));if(Number.isFinite(d.seeds))P.seeds=Math.max(0,d.seeds|0);if(d.upg&&typeof d.upg==='object')for(const k of ['g','f','u','spd','make'])P.upg[k]=Math.max(0,Math.min(5,d.upg[k]|0));if(Array.isArray(d.own))P.own=d.own.filter(x=>typeof x==='string');if(Array.isArray(d.deco))P.deco=d.deco.slice(0,8).map(x=>typeof x==='string'?x:null);if(Array.isArray(d.stars))P.stars=d.stars.slice(0,LV.length).map(v=>Math.max(0,Math.min(3,v|0)))}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+let P={won:0,diff:'Relaxed',music:true,lang:null,seen:false,stars:[],seeds:0,upg:{},own:[],deco:[],tut:0,ver:'',camp:0,prog:[null,null,null],seenC:[false,false,false]},w,mode='home',paused=false,share=.5,sel=-1,drag=null,ptr=null,bg=null,V={s:1,x:0,y:0,d:1},last=0,ui=0,clock=0;
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d){P.won=Math.max(0,Math.min(LV.length,d.won|0));if(DIFF[d.diff])P.diff=d.diff;if(typeof d.music==='boolean')P.music=d.music;if(d.lang==='en'||d.lang==='de')P.lang=d.lang;if(d.seen===true)P.seen=true;if(typeof d.ver==='string')P.ver=d.ver;if(Array.isArray(d.prog))P.prog=[0,1,2].map(i=>{const q=d.prog[i];return q&&Number.isFinite(q.won)?{won:Math.max(0,Math.min(10,q.won|0)),stars:Array.isArray(q.stars)?q.stars.slice(0,10).map(v=>Math.max(0,Math.min(3,v|0))):[]}:null});if(Array.isArray(d.seenC))P.seenC=[0,1,2].map(i=>!!d.seenC[i]);if([0,1,2].includes(d.camp))P.camp=d.camp;if(Number.isFinite(d.tut))P.tut=Math.max(0,Math.min(5,d.tut|0));if(Number.isFinite(d.seeds))P.seeds=Math.max(0,d.seeds|0);if(d.upg&&typeof d.upg==='object')for(const k of ['g','f','u','spd','make'])P.upg[k]=Math.max(0,Math.min(5,d.upg[k]|0));if(Array.isArray(d.own))P.own=d.own.filter(x=>typeof x==='string');if(Array.isArray(d.deco))P.deco=d.deco.slice(0,8).map(x=>typeof x==='string'?x:null);if(Array.isArray(d.stars))P.stars=d.stars.slice(0,LV.length).map(v=>Math.max(0,Math.min(3,v|0)))}}catch(e){}
+P.seenC[0]=P.seenC[0]||P.seen;if(P.prog[P.camp]){P.won=P.prog[P.camp].won;P.stars=P.prog[P.camp].stars}else P.prog[P.camp]={won:P.won,stars:P.stars};
+const CL=()=>CAMPS[P.camp],campOpen=c=>OPEN_ALL||!c||(P.prog[c-1]?.won||0)>=10;
+function setCamp(c){save();P.camp=c;const q=P.prog[c]||{won:0,stars:[]};P.won=q.won;P.stars=q.stars;save()}
+const save=()=>{P.prog[P.camp]={won:P.won,stars:P.stars};try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // ---------- languages: English and German, chosen on first start, changeable under Help ----------
-const TX={en:{menuT:'Menu',settings:'Settings',restartS:'Restart',helpB:'Help',toMap:'Back to the map',cont:'Continue',back:'Back',musOn:'Music: on',musOff:'Music: off',langB:'Language: English',newsT:v=>`What's new in ${v}`,learn:'Learning campaign',lesson:'Lesson',tutSub:'Five short lessons that show you everything, step by step.',lessonDone:'Lesson done!',nextL:'Next lesson: ',toCamp:'On to the campaign',tutAll:'You know everything now. The garden map is the real campaign.',seeds:'Seeds',stronger:'Upgrades',myHill:'My hill',upT:'Upgrades',upSub:'Every garden you play brings seeds. Upgrades last forever.',upN:{g:'Ground ants: strength',f:'Flying ants: strength',u:'Underground ants: strength',spd:'All ants: speed',make:'Brood: nests make ants faster'},maxed:'Full',hillT:'My hill',hillSub:'Tap a spot by your hill, then choose something for it.',buy:'Buy',place:'Place',clear:'Clear spot',close:'Close',gotSeeds:n=>`+${n} seeds`,first:' (first time: +10)',deco:{pebble:'Pebbles',daisy:'Daisy',mushroom:'Mushroom',clover:'Clover',acorn:'Acorn',fern:'Fern',snail:'Snail shell',lantern:'Firefly lantern'},sub:'Take every nest in the garden.',cols:'Ant colonies',help:'Help',menu:'Menu',pause:'Pause',resume:'Resume',paused:'Paused. You can still give orders.',up:'Upgrade',ants:' ants',top:'Top level',lvl:', level ',noWay:'Ground ants cannot get there. Change this nest into a wing nest or a burrow.',few:'Not enough ants to send.',garden:'Garden',pw:{spray:'Spray',rain:'Rain',honey:'Honey',scent:'Scent'},pn:{spray:'ant spray',rain:'rain',honey:'honeydew',scent:'scent trail'},
-  pd:{spray:'Tap the lawn: every ant above ground in the cloud falls, yours too.',rain:'Rival flying ants must land for 8 seconds.',honey:'Tap one of your nests: for 20 seconds it makes ants twice as fast and holds 50% more.',scent:'All your ants walk and fly 50% faster for 15 seconds.'},
-  hint:{spray:'Drag the spray onto the lawn. Every ant above ground in the cloud falls, yours too.',honey:'Drag the honeydew onto one of your nests that makes ants.'},pick:'Choose your skill',starsHint:'Stars: Relaxed 1, Normal 2, Hard 3',readyIn:n=>`Ready in ${n} s.`,dragHint:'Drag a skill onto the garden and let go where it should work.',backExit:'Swipe back again to close the game.',send:'Send',sendShare:'Send share',tapMap:'Tap a garden on the map to play. Scrolls are story chapters.',map:'Garden map',story:'Story',skip:'Skip',nextS:'Next',playS:'Play',doneS:'Done',scenes:'scenes',lockS:n=>`Unlocks after garden ${n}`,newCh:'New chapter: ',pickSub:'You can use it once in this garden. Each rival colony has a skill too.',foeUse:n=>`A rival colony used ${n}.`,
+const TX={en:{campN:n=>`Campaign ${n}`,prevC:'Previous campaign',nextC:'Next campaign',campLock:c=>`Unlocks when you finish campaign ${c}.`,menuT:'Menu',settings:'Settings',restartS:'Restart',helpB:'Help',toMap:'Back to the map',cont:'Continue',back:'Back',musOn:'Music: on',musOff:'Music: off',langB:'Language: English',newsT:v=>`What's new in ${v}`,learn:'Learning campaign',lesson:'Lesson',tutSub:'Five short lessons that show you everything, step by step.',lessonDone:'Lesson done!',nextL:'Next lesson: ',toCamp:'On to the campaign',tutAll:'You know everything now. The garden map is the real campaign.',seeds:'Seeds',stronger:'Upgrades',myHill:'My hill',upT:'Upgrades',upSub:'Every garden you play brings seeds. Upgrades last forever.',upN:{g:'Ground ants: strength',f:'Flying ants: strength',u:'Underground ants: strength',spd:'All ants: speed',make:'Brood: nests make ants faster'},maxed:'Full',hillT:'My hill',hillSub:'Tap a spot by your hill, then choose something for it.',buy:'Buy',place:'Place',clear:'Clear spot',close:'Close',gotSeeds:n=>`+${n} seeds`,first:' (first time: +10)',deco:{pebble:'Pebbles',daisy:'Daisy',mushroom:'Mushroom',clover:'Clover',acorn:'Acorn',fern:'Fern',snail:'Snail shell',lantern:'Firefly lantern'},sub:'Take every nest in the garden.',cols:'Ant colonies',help:'Help',menu:'Menu',pause:'Pause',resume:'Resume',paused:'Paused. You can still give orders.',up:'Upgrade',ants:' ants',top:'Top level',lvl:', level ',noWay:'Ground ants cannot get there. Change this nest into a wing nest or a burrow.',few:'Not enough ants to send.',garden:'Garden',pw:{shield:'Shield',feast:'Feast',vines:'Vines',harvest:'Harvest',glow:'Glow',wind:'Wind',roots:'Roots',star:'Star',spray:'Spray',rain:'Rain',honey:'Honey',scent:'Scent'},pn:{shield:'leaf shield',feast:'mushroom feast',vines:'vines',harvest:'great harvest',glow:'firefly light',wind:'night wind',roots:'root call',star:'shooting star',spray:'ant spray',rain:'rain',honey:'honeydew',scent:'scent trail'},
+  pd:{shield:'Drag it onto one of your nests: for 15 seconds it takes only half damage.',feast:'All your nests make ants 60% faster for 12 seconds.',vines:'Drag it onto the lawn: rival walking and digging ants in the circle are stuck for 6 seconds.',harvest:'Each of your nests that makes ants gets 4 ants at once.',glow:'Rival thorn posts are dazzled and stop spitting for 12 seconds.',wind:'Your flying ants fly 80% faster and fight at full strength for 12 seconds.',roots:'Drag it onto an empty nest with at most 10 ants: it joins you at once.',star:'Drag it onto the lawn: rival ants above ground in the circle fall, and rival nests there lose a third of their ants. Your ants are safe.',spray:'Tap the lawn: every ant above ground in the cloud falls, yours too.',rain:'Rival flying ants must land for 8 seconds.',honey:'Tap one of your nests: for 20 seconds it makes ants twice as fast and holds 50% more.',scent:'All your ants walk and fly 50% faster for 15 seconds.'},
+  hint:{shield:'Drag the leaf shield onto one of your nests.',roots:'Drag the root call onto an empty nest with at most 10 ants.',vines:'Drag the vines onto the lawn.',star:'Drag the shooting star onto the lawn.',spray:'Drag the spray onto the lawn. Every ant above ground in the cloud falls, yours too.',honey:'Drag the honeydew onto one of your nests that makes ants.'},pick:'Choose your skill',starsHint:'Stars: Relaxed 1, Normal 2, Hard 3',readyIn:n=>`Ready in ${n} s.`,dragHint:'Drag a skill onto the garden and let go where it should work.',backExit:'Swipe back again to close the game.',send:'Send',sendShare:'Send share',tapMap:'Tap a garden on the map to play. Scrolls are story chapters.',map:'Garden map',story:'Story',skip:'Skip',nextS:'Next',playS:'Play',doneS:'Done',scenes:'scenes',lockS:n=>`Unlocks after garden ${n}`,newCh:'New chapter: ',pickSub:'You can use it once in this garden. Each rival colony has a skill too.',foeUse:n=>`A rival colony used ${n}.`,
   cost:'Buttons below cost ants.',music:'Music',lang:'Language: English',
   diff:{Relaxed:'Relaxed',Normal:'Normal',Hard:'Hard'},
   helpT:'<h2>How to play</h2><p>Drag from your red nest to another nest to send ants. Drag across several of your nests to send from all of them.</p><p><b>Ground ants</b> are strong, but they walk around water and stones.</p><p><b>Flying ants</b> are fast and cross everything. They fight at 70% strength.</p><p><b>Underground ants</b> are slow, but dig straight under everything. Thorn posts cannot hit them.</p><p>Ants you send to your own nest become the kind that nest makes.</p><p>Tap your own nest to upgrade it or change it. A leaf garden makes all your ants 20% faster and stronger. Pause whenever you like and give orders in peace.</p><p><b>Skills</b>: from garden 2 on, four skills sit in a row at the bottom of the garden: scent trail, honeydew, rain and ant spray. A ring fills up over time; when it turns green, drag the skill onto the garden and let go where it should work. An orange ring shows how long it still works. The stronger the skill, the longer it takes. Your rivals have them too.</p><p><b>Seeds</b>: every garden you play brings seeds, more for more stars. Spend them on lasting upgrades (Upgrades) or on decorations for your own hill (My hill).</p>',
   ok:'Got it',pausedBattle:'The battle is paused.',keep:'Keep playing',restart:'Start this garden again',how:'How to play',other:'Choose another garden',
   won:'The garden is yours',wonAll:'The whole lawn is yours',took:(n,t)=>`You took ${n} in ${t}.`,next:'Next garden: ',again:'Play again',choose:'Choose a garden',lost:'Your last nest fell',lostTip:'Take the weakest empty nests first, and upgrade at the back.',retry:'Try again'},
- de:{menuT:'Menü',settings:'Einstellungen',restartS:'Neu starten',helpB:'Hilfe',toMap:'Zurück zur Karte',cont:'Fortfahren',back:'Zurück',musOn:'Musik: an',musOff:'Musik: aus',langB:'Sprache: Deutsch',newsT:v=>`Neu in Version ${v}`,learn:'Lernkampagne',lesson:'Lektion',tutSub:'Fünf kurze Lektionen, die dir alles Schritt für Schritt zeigen.',lessonDone:'Lektion geschafft!',nextL:'Nächste Lektion: ',toCamp:'Weiter zur Kampagne',tutAll:'Jetzt kennst du alles. Die Gartenkarte ist die richtige Kampagne.',seeds:'Samen',stronger:'Stärker',myHill:'Mein Hügel',upT:'Stärker werden',upSub:'Jeder gespielte Garten bringt Samen. Verbesserungen bleiben für immer.',upN:{g:'Bodenameisen: Kraft',f:'Flugameisen: Kraft',u:'Grabameisen: Kraft',spd:'Alle Ameisen: Tempo',make:'Brut: Nester machen schneller Ameisen'},maxed:'Voll',hillT:'Mein Hügel',hillSub:'Tippe auf einen Platz bei deinem Hügel und wähle etwas dafür aus.',buy:'Kaufen',place:'Hinsetzen',clear:'Platz leeren',close:'Schliessen',gotSeeds:n=>`+${n} Samen`,first:' (erstes Mal: +10)',deco:{pebble:'Kiesel',daisy:'Gänseblümchen',mushroom:'Pilz',clover:'Kleeblatt',acorn:'Eichel',fern:'Farn',snail:'Schneckenhaus',lantern:'Glühwürmchen-Laterne'},sub:'Erobere jedes Nest im Garten.',cols:'Ameisenkolonien',help:'Hilfe',menu:'Menü',pause:'Pause',resume:'Weiter',paused:'Pausiert. Du kannst trotzdem Befehle geben.',up:'Ausbauen',ants:' Ameisen',top:'Höchste Stufe',lvl:', Stufe ',noWay:'Bodenameisen kommen da nicht hin. Mach aus diesem Nest ein Flugnest oder einen Bau.',few:'Nicht genug Ameisen zum Schicken.',garden:'Garten',pw:{spray:'Spray',rain:'Regen',honey:'Honig',scent:'Duft'},pn:{spray:'Ameisenspray',rain:'Regen',honey:'Honigtau',scent:'Duftspur'},
-  pd:{spray:'Tippe auf den Rasen: Alle Ameisen über der Erde in der Wolke fallen, auch deine.',rain:'Fremde Flugameisen müssen 8 Sekunden lang landen.',honey:'Tippe auf eines deiner Nester: 20 Sekunden lang macht es doppelt so schnell Ameisen und fasst 50 % mehr.',scent:'Alle deine Ameisen sind 15 Sekunden lang 50 % schneller.'},
-  hint:{spray:'Zieh das Spray auf den Rasen. Alle Ameisen über der Erde in der Wolke fallen, auch deine.',honey:'Zieh den Honigtau auf eines deiner Nester, das Ameisen macht.'},pick:'Wähle deine Fähigkeit',starsHint:'Sterne: Entspannt 1, Normal 2, Schwer 3',readyIn:n=>`Bereit in ${n} s.`,dragHint:'Zieh eine Fähigkeit aufs Spielfeld und lass sie dort los, wo sie wirken soll.',backExit:'Nochmal zurück wischen, um das Spiel zu schliessen.',send:'Senden',sendShare:'Anteil senden',tapMap:'Tippe auf einen Garten auf der Karte. Schriftrollen sind Story-Kapitel.',map:'Gartenkarte',story:'Story',skip:'Überspringen',nextS:'Weiter',playS:'Spielen',doneS:'Fertig',scenes:'Szenen',lockS:n=>`Wird nach Garten ${n} freigeschaltet`,newCh:'Neues Kapitel: ',pickSub:'Du kannst sie in diesem Garten einmal einsetzen. Jede gegnerische Kolonie hat auch eine.',foeUse:n=>`Eine gegnerische Kolonie hat ${n} eingesetzt.`,
+ de:{campN:n=>`Kampagne ${n}`,prevC:'Vorherige Kampagne',nextC:'Nächste Kampagne',campLock:c=>`Wird frei, wenn du Kampagne ${c} geschafft hast.`,menuT:'Menü',settings:'Einstellungen',restartS:'Neu starten',helpB:'Hilfe',toMap:'Zurück zur Karte',cont:'Fortfahren',back:'Zurück',musOn:'Musik: an',musOff:'Musik: aus',langB:'Sprache: Deutsch',newsT:v=>`Neu in Version ${v}`,learn:'Lernkampagne',lesson:'Lektion',tutSub:'Fünf kurze Lektionen, die dir alles Schritt für Schritt zeigen.',lessonDone:'Lektion geschafft!',nextL:'Nächste Lektion: ',toCamp:'Weiter zur Kampagne',tutAll:'Jetzt kennst du alles. Die Gartenkarte ist die richtige Kampagne.',seeds:'Samen',stronger:'Stärker',myHill:'Mein Hügel',upT:'Stärker werden',upSub:'Jeder gespielte Garten bringt Samen. Verbesserungen bleiben für immer.',upN:{g:'Bodenameisen: Kraft',f:'Flugameisen: Kraft',u:'Grabameisen: Kraft',spd:'Alle Ameisen: Tempo',make:'Brut: Nester machen schneller Ameisen'},maxed:'Voll',hillT:'Mein Hügel',hillSub:'Tippe auf einen Platz bei deinem Hügel und wähle etwas dafür aus.',buy:'Kaufen',place:'Hinsetzen',clear:'Platz leeren',close:'Schliessen',gotSeeds:n=>`+${n} Samen`,first:' (erstes Mal: +10)',deco:{pebble:'Kiesel',daisy:'Gänseblümchen',mushroom:'Pilz',clover:'Kleeblatt',acorn:'Eichel',fern:'Farn',snail:'Schneckenhaus',lantern:'Glühwürmchen-Laterne'},sub:'Erobere jedes Nest im Garten.',cols:'Ameisenkolonien',help:'Hilfe',menu:'Menü',pause:'Pause',resume:'Weiter',paused:'Pausiert. Du kannst trotzdem Befehle geben.',up:'Ausbauen',ants:' Ameisen',top:'Höchste Stufe',lvl:', Stufe ',noWay:'Bodenameisen kommen da nicht hin. Mach aus diesem Nest ein Flugnest oder einen Bau.',few:'Nicht genug Ameisen zum Schicken.',garden:'Garten',pw:{shield:'Schild',feast:'Schmaus',vines:'Ranken',harvest:'Ernte',glow:'Licht',wind:'Wind',roots:'Wurzeln',star:'Stern',spray:'Spray',rain:'Regen',honey:'Honig',scent:'Duft'},pn:{shield:'Blattschild',feast:'Pilzschmaus',vines:'Ranken',harvest:'Grosse Ernte',glow:'Glühlicht',wind:'Nachtwind',roots:'Wurzelruf',star:'Sternschnuppe',spray:'Ameisenspray',rain:'Regen',honey:'Honigtau',scent:'Duftspur'},
+  pd:{shield:'Zieh es auf eines deiner Nester: 15 Sekunden lang nimmt es nur halben Schaden.',feast:'Alle deine Nester machen 12 Sekunden lang 60 % schneller Ameisen.',vines:'Zieh sie auf den Rasen: Fremde Läufer und Gräber im Kreis hängen 6 Sekunden fest.',harvest:'Jedes deiner Nester, das Ameisen macht, bekommt sofort 4 Ameisen.',glow:'Fremde Dornenposten sind geblendet und spucken 12 Sekunden lang nicht.',wind:'Deine Flugameisen fliegen 12 Sekunden lang 80 % schneller und kämpfen mit voller Kraft.',roots:'Zieh ihn auf ein leeres Nest mit höchstens 10 Ameisen: Es gehört sofort dir.',star:'Zieh sie auf den Rasen: Fremde Ameisen über der Erde im Kreis fallen, fremde Nester dort verlieren ein Drittel ihrer Ameisen. Deine Ameisen sind sicher.',spray:'Tippe auf den Rasen: Alle Ameisen über der Erde in der Wolke fallen, auch deine.',rain:'Fremde Flugameisen müssen 8 Sekunden lang landen.',honey:'Tippe auf eines deiner Nester: 20 Sekunden lang macht es doppelt so schnell Ameisen und fasst 50 % mehr.',scent:'Alle deine Ameisen sind 15 Sekunden lang 50 % schneller.'},
+  hint:{shield:'Zieh das Blattschild auf eines deiner Nester.',roots:'Zieh den Wurzelruf auf ein leeres Nest mit höchstens 10 Ameisen.',vines:'Zieh die Ranken auf den Rasen.',star:'Zieh die Sternschnuppe auf den Rasen.',spray:'Zieh das Spray auf den Rasen. Alle Ameisen über der Erde in der Wolke fallen, auch deine.',honey:'Zieh den Honigtau auf eines deiner Nester, das Ameisen macht.'},pick:'Wähle deine Fähigkeit',starsHint:'Sterne: Entspannt 1, Normal 2, Schwer 3',readyIn:n=>`Bereit in ${n} s.`,dragHint:'Zieh eine Fähigkeit aufs Spielfeld und lass sie dort los, wo sie wirken soll.',backExit:'Nochmal zurück wischen, um das Spiel zu schliessen.',send:'Senden',sendShare:'Anteil senden',tapMap:'Tippe auf einen Garten auf der Karte. Schriftrollen sind Story-Kapitel.',map:'Gartenkarte',story:'Story',skip:'Überspringen',nextS:'Weiter',playS:'Spielen',doneS:'Fertig',scenes:'Szenen',lockS:n=>`Wird nach Garten ${n} freigeschaltet`,newCh:'Neues Kapitel: ',pickSub:'Du kannst sie in diesem Garten einmal einsetzen. Jede gegnerische Kolonie hat auch eine.',foeUse:n=>`Eine gegnerische Kolonie hat ${n} eingesetzt.`,
   cost:'Knöpfe unten kosten Ameisen.',music:'Musik',lang:'Sprache: Deutsch',
   diff:{Relaxed:'Entspannt',Normal:'Normal',Hard:'Schwer'},
   helpT:'<h2>So wird gespielt</h2><p>Ziehe von deinem roten Nest zu einem anderen Nest, um Ameisen zu schicken. Ziehe über mehrere deiner Nester, um aus allen zu schicken.</p><p><b>Bodenameisen</b> sind stark, laufen aber um Wasser und Steine herum.</p><p><b>Flugameisen</b> sind schnell und fliegen über alles. Sie kämpfen mit 70 % Kraft.</p><p><b>Untergrundameisen</b> sind langsam, graben aber geradeaus unter allem durch. Dornenposten treffen sie nicht.</p><p>Ameisen, die du in dein eigenes Nest schickst, werden zu der Art, die dieses Nest macht.</p><p>Tippe auf dein eigenes Nest, um es auszubauen oder umzubauen. Ein Blattgarten macht alle deine Ameisen 20 % schneller und stärker. Pausiere, wann immer du willst, und gib in Ruhe Befehle.</p><p><b>Fähigkeiten</b>: Ab Garten 2 stehen vier Fähigkeiten in einer Reihe unten im Garten: Duftspur, Honigtau, Regen und Ameisenspray. Ein Ring füllt sich mit der Zeit; wird er grün, ziehst du die Fähigkeit aufs Spielfeld und lässt sie dort los, wo sie wirken soll. Ein oranger Ring zeigt, wie lange sie noch wirkt. Je stärker die Fähigkeit, desto länger dauert es. Deine Gegner haben sie auch.</p><p><b>Samen</b>: Jeder gespielte Garten bringt Samen, mehr Sterne bringen mehr. Damit kaufst du dauerhafte Verbesserungen (Stärker) oder Deko für deinen eigenen Hügel (Mein Hügel).</p>',
@@ -536,7 +595,7 @@ const TX={en:{menuT:'Menu',settings:'Settings',restartS:'Restart',helpB:'Help',t
 const DE_T={hill:['Ameisenhügel','Macht Bodenameisen. Stark, aber sie laufen um Wasser und Steine herum.'],wing:['Flugnest','Macht Flugameisen. Schnell und fliegen über alles, kämpfen aber nur mit 70 %.'],burrow:['Bau','Macht Untergrundameisen. Langsam, aber sie graben unter allem durch. Dornen treffen sie nicht.'],post:['Dornenposten','Spuckt auf feindliche Ameisen in der Nähe. Ameisen darin verteidigen 50 % besser.'],leaf:['Blattgarten','Jeder Blattgarten macht alle deine Ameisen 20 % schneller und stärker.']};
 const DE_L=[['Erste Schritte','Ziehe von deinem roten Nest zu einem anderen Nest.'],['Größere Hügel','Tippe auf dein eigenes Nest, um es auszubauen oder zu ändern, was es macht. Beides kostet Ameisen.'],['Flügel','Flugameisen überqueren Wasser. Bodenameisen nehmen die Zweigbrücke.'],['Die Insel','Nur Flugameisen erreichen die Insel im Teich.'],['Dornen','Dornenposten spucken auf Ameisen in der Nähe und verteidigen 50 % besser. Flugameisen weichen oft aus.'],['Untergrund','Baue machen Untergrundameisen. Sie graben direkt unter Wasser durch, und Dornen treffen sie nicht.'],['Blattschneider','Jeder Blattgarten macht alle deine Ameisen 20 % schneller und stärker.'],['Zwei Rivalen','Die blaue und die gelbe Kolonie kämpfen auch gegeneinander.'],['Zwei Bäche','Zwei Brücken, und Flügel für alles andere.'],['Der ganze Rasen','Drei feindliche Kolonien. Halte eine Ecke, dann breite dich aus.']];
 const de=()=>(P.lang||(/^de/i.test(navigator.language||'')?'de':'en'))==='de',tx=k=>TX[de()?'de':'en'][k];
-const tn=t=>de()?DE_T[t][0]:TYPE[t].n,td=t=>de()?DE_T[t][1]:TYPE[t].d,ln=k=>de()?DE_L[k][0]:LV[k].n,lt=k=>de()?DE_L[k][1]:LV[k].tip;
+const tn=t=>de()?DE_T[t][0]:TYPE[t].n,td=t=>de()?DE_T[t][1]:TYPE[t].d,ln=k=>{const L=CL()[k];return Array.isArray(L.n)?L.n[de()?1:0]:de()?DE_L[k][0]:L.n},lt=k=>{const L=CL()[k];return Array.isArray(L.tip)?L.tip[de()?1:0]:de()?DE_L[k][1]:L.tip};
 
 // ---------- music: an original lofi loop, built once in a background worker, then looped quietly ----------
 const mkPlayer=(STY,VOL)=>{let A=null,g=null,src=null,buf=null,busy=false,on=false;const SR=32000;
@@ -565,7 +624,7 @@ const ell=(g,x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r,0,
 // ---------- garden ----------
 // ---------- garden map: a hand-drawn plan of the garden, one stop per garden ----------
 const STOPS=[[72,452],[168,420],[272,440],[300,352],[196,318],[92,296],[66,200],[166,170],[278,186],[196,76]];
-const STARS_OF={Relaxed:1,Normal:2,Hard:3},starsOf=i=>Math.max(P.stars[i]||0,i<P.won?1:0),open_=i=>OPEN_ALL||i<=P.won;
+const STARS_OF={Relaxed:1,Normal:2,Hard:3},starsOf=i=>Math.max(P.stars[i]||0,i<P.won?1:0),open_=i=>campOpen(P.camp)&&(OPEN_ALL||i<=P.won);
 const scrollAt=F=>{const s=STOPS[F.need-1];return[s[0]+(s[0]>180?-34:34),s[1]-22]};
 // Landscape: the garden is turned a quarter so it fills the wide screen; numbers and stars stay upright
 let ROT=0;
@@ -598,7 +657,7 @@ function paintMap(){const g=sizeCanvas();if(!g)return;let q=4242;const R=()=>(q=
     else if(i%5===3){ell(g,x,y,5.5,2.6,INK,R()*3);ell(g,x,y,4.8,2,['#d9a441','#c9772f','#a7b843'][i%3],R()*3)}}
   // the red hill at the start and a crown at the end
   ell(g,40,486,16,9,INK);ell(g,40,485,15,8,'#c48f54');ell(g,40,483,6,3,'#5b4026');ell(g,40,496,17,3,'#d52b1e88');
-  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.3,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.62);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#4a2a1077');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height)}
+  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.3,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.62);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#4a2a1077');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height);tint(g,['','autumn','night'][P.camp])}
 function star(x,y,r,fill){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R2=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*R2,y+Math.sin(a)*R2)}c.closePath();c.fillStyle=fill?'#ffc91f':'#e6d0a2';c.fill();c.strokeStyle=fill?'#8a5a00':'#a88d5c';c.lineWidth=1;c.stroke()}
 function paintHome(){if(!bg)return;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);setV(c);
   STOPS.forEach(([x,y],i)=>{const ok=open_(i),won=i<P.won,next=i===P.won,st2=starsOf(i);
@@ -607,10 +666,15 @@ function paintHome(){if(!bg)return;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,
     const gr=c.createRadialGradient(x-5,y-6,2,x,y,16);gr.addColorStop(0,ok?(won?'#ffe08a':'#fff0c4'):'#d8ccb4');gr.addColorStop(1,ok?(won?'#d9862a':'#d8a24c'):'#9e907a');ell(c,x,y,15,15,gr);
     c.save();upright(c,x,y);c.font='800 15px Grandstander,"Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#5b4026';c.strokeText(i+1,0,1);c.fillStyle=ok?'#fff':'#ece3d2';c.fillText(i+1,0,1);
     for(let k=0;k<3;k++)star((k-1)*12,-22+(k===1?-3:0),5.4,k<st2);c.restore()});
-  for(const F of FILMS)if(F.need){const [x0,y0]=scrollAt(F),ok=OPEN_ALL||P.won>=F.need,x=0,y=0;c.save();upright(c,x0,y0);c.globalAlpha=ok?1:.45;c.fillStyle='#5b4026';c.beginPath();c.roundRect(x-9,y-7,18,14,3);c.fill();c.fillStyle='#fff6dc';c.beginPath();c.roundRect(x-8,y-6,16,12,2);c.fill();
+  for(const F of FILMS)if(F.need&&(F.c||0)===P.camp){const [x0,y0]=scrollAt(F),ok=OPEN_ALL||P.won>=F.need,x=0,y=0;c.save();upright(c,x0,y0);c.globalAlpha=ok?1:.45;c.fillStyle='#5b4026';c.beginPath();c.roundRect(x-9,y-7,18,14,3);c.fill();c.fillStyle='#fff6dc';c.beginPath();c.roundRect(x-8,y-6,16,12,2);c.fill();
     c.fillStyle='#d52b1e';c.beginPath();c.moveTo(x-3,y-3.5);c.lineTo(x+4,y);c.lineTo(x-3,y+3.5);c.closePath();c.fill();c.globalAlpha=1;c.restore()}}
 function mapTap(p){const i=STOPS.findIndex(([x,y])=>Math.hypot(x-p.x,y-p.y)<22);if(i>=0){if(open_(i))play(i);return}
-  const f=FILMS.findIndex(F=>F.need&&Math.hypot(scrollAt(F)[0]-p.x,scrollAt(F)[1]-p.y)<14);if(f>=0&&(OPEN_ALL||P.won>=FILMS[f].need))playStory(f)}
+  const f=FILMS.findIndex(F=>F.need&&(F.c||0)===P.camp&&Math.hypot(scrollAt(F)[0]-p.x,scrollAt(F)[1]-p.y)<14);if(f>=0&&(OPEN_ALL||P.won>=FILMS[f].need))playStory(f)}
+// each campaign has its own light: Tamo's autumn garden is warm, Luma's night garden is blue with fireflies
+function tint(g,th){if(!th)return;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle=th==='night'?'#5b6aa8':'#f4c48c';g.fillRect(0,0,bg.width,bg.height);g.globalCompositeOperation='source-over';
+  if(th==='night'){g.fillStyle='#0a123033';g.fillRect(0,0,bg.width,bg.height);let q=77;const R=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<24;i++){const x=R()*bg.width,y=R()*bg.height,r=(1+R()*1.6)*(bg.width/400);const gl=g.createRadialGradient(x,y,0,x,y,r*3.5);gl.addColorStop(0,'#fff6a8bb');gl.addColorStop(.35,'#fff6a855');gl.addColorStop(1,'#fff6a800');g.fillStyle=gl;g.fillRect(x-r*3.5,y-r*3.5,r*7,r*7)}}
+  else{let q=31;const R=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<26;i++){const x=R()*bg.width,y=R()*bg.height,s2=bg.width/360;g.save();g.translate(x,y);g.rotate(R()*6);g.fillStyle=['#d9822b','#b5531c','#e8b13a'][i%3];g.beginPath();g.ellipse(0,0,7*s2,3.4*s2,0,0,7);g.fill();g.restore()}}
+  g.restore()}
 function paintGarden(){if(mode==='home')return paintMap();
   const g=sizeCanvas();if(!g)return;const L=w.L;
   g.fillStyle='#8fc143';g.fillRect(0,0,bg.width,bg.height);setV(g);
@@ -640,7 +704,7 @@ function paintGarden(){if(mode==='home')return paintMap();
   for(let i=0;i<16;i++){const x=R()*400-20,y=R()*540-20;if(!free(x,y,14))continue;for(let k=0;k<3+i%3;k++){const px=x+R()*12-6,py=y+R()*8-4,r=2.4+R()*2.6;ell(g,px+1,py+1.6,r,r*.7,'#3d5a1655');ell(g,px,py,r,r*.75,'#9a958a');ell(g,px-r*.25,py-r*.25,r*.5,r*.3,'#d8d4cb')}}
   // warm afternoon light from the top left
   g.setTransform(1,0,0,1,0,0);const sunG=g.createRadialGradient(bg.width*.15,bg.height*.05,0,bg.width*.15,bg.height*.05,Math.hypot(bg.width,bg.height)*.75);sunG.addColorStop(0,'#ffe9a838');sunG.addColorStop(.6,'#ffd27a14');sunG.addColorStop(1,'#ffd27a00');g.fillStyle=sunG;g.fillRect(0,0,bg.width,bg.height);
-  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.35,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.6);vg.addColorStop(0,'#fff8d000');vg.addColorStop(1,'#1f2e0a59');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height);
+  g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.35,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.6);vg.addColorStop(0,'#fff8d000');vg.addColorStop(1,'#1f2e0a59');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height);tint(g,L&&L.theme);
 }
 // ---------- ants, seen from above, facing right: drawn once per colony, kind and frame (4 walk / 4 wing frames) ----------
 const ANT={},LIT=['#fff','#ff7a5c','#6f86d6','#fff09a','#cf9bf7'];
@@ -723,7 +787,10 @@ function paint(){if(mode==='home')return paintHome();
   for(const n of w.ns){if(sweet(w,n)){const R2=27+n.l*2.5+Math.sin(clock*4)*1.5;c.strokeStyle='#ffc23a';c.globalAlpha=.85;c.lineWidth=4;c.beginPath();c.arc(n.x,n.y,R2,0,7);c.stroke();c.globalAlpha=1}nest(n)}
   for(const u of w.us)if(u.wait<=0&&u.k==='f')one(u,1);
   for(const f of w.puffs){const a=f.t/1.6,r=SPRAY*(1.08-.18*a*a);c.globalAlpha=Math.min(1,a*1.6)*.55;
-    for(let i=0;i<9;i++){const q=i*.7+f.x,d=i?r*.55:0;ell(c,f.x+Math.cos(q)*d,f.y+Math.sin(q)*d,r*.55,r*.5,i%2?'#f3ecff':'#d8c8f2')}c.globalAlpha=1}
+    for(let i=0;i<9;i++){const q=i*.7+f.x,d=i?r*.55:0;ell(c,f.x+Math.cos(q)*d,f.y+Math.sin(q)*d,r*.55,r*.5,f.star?(i%2?'#fff6c8':'#ffd02e'):i%2?'#f3ecff':'#d8c8f2')}c.globalAlpha=1}
+  for(const v of w.vines||[])if(w.t<v.until){const a=Math.min(1,(v.until-w.t)/1);c.globalAlpha=.5*a;ell(c,v.x,v.y,VINE_R,VINE_R,'#3d7a2a');c.globalAlpha=.9*a;c.strokeStyle='#2f6a22';c.lineWidth=3;for(let i=0;i<7;i++){const q=i*.9;c.beginPath();c.arc(v.x+Math.cos(q)*VINE_R*.55,v.y+Math.sin(q)*VINE_R*.55,7,q,q+4.2);c.stroke()}c.globalAlpha=1}
+  for(const n of w.ns){if(w.t<(n.shield||0)){c.strokeStyle='#5fae3e';c.lineWidth=5;c.setLineDash([9,5]);c.beginPath();c.arc(n.x,n.y,30,clock,clock+7);c.stroke();c.setLineDash([])}
+    if(n.t==='post'&&n.o&&w.glow&&dazzled(w,n)){c.globalAlpha=.45+.2*Math.sin(clock*8);ell(c,n.x,n.y,30,30,'#fff3a0');c.globalAlpha=1}}
   for(const f of w.fx||[]){const k=1-f.t/.5,a=Math.sin(Math.PI*Math.min(1,k*1.15)),[ux,uy]=UPW();c.save();upright(c,f.x+ux*(68+10*k),f.y+uy*(68+10*k));c.globalAlpha=a;const z=1+.6*a;c.scale(z,z);
     c.fillStyle='#ffd02e55';c.beginPath();c.arc(0,0,20,0,7);c.fill();c.beginPath();c.moveTo(0,-15);c.bezierCurveTo(9,-4,11,2,11,6);c.arc(0,6,11,0,Math.PI);c.bezierCurveTo(-11,2,-9,-4,0,-15);c.fillStyle='#f5a300';c.fill();c.lineWidth=2.5;c.strokeStyle='#2a170b';c.stroke();
     c.fillStyle='#fff3b0';c.beginPath();c.ellipse(-4,4,2.6,4.5,.3,0,7);c.fill();c.restore()}
@@ -750,14 +817,22 @@ cv.addEventListener('pointerup',e=>{if(!drag)return;ptr=pos(e);const n=at(ptr.x,
   else if(n&&first.o===1){const src=drag.filter(i=>i!==n.i&&w.ns[i].o===1);if(src.length)go(src,n);sel=-1}
   drag=null;hud()});
 cv.addEventListener('pointercancel',()=>{drag=null});
-const PICO={spray:'<path d="M8 9h7v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z M10 6h3v3h-3z M15 7l4-2 M15 7.5l4 .5 M15 8l3.5 2.5" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+const PICO={shield:'<path d="M12 3c5 2 8 6 7 11-1 4-4 7-7 7s-6-3-7-7C4 9 7 5 12 3z" fill="currentColor"/><path d="M12 7v12M12 11l3-2M12 15l-3-2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+  feast:'<path d="M3 12a9 7.5 0 0 1 18 0z" fill="currentColor"/><path d="M9.5 12h5l.8 7.5a1 1 0 0 1-1 1h-4.6a1 1 0 0 1-1-1z" fill="currentColor"/><circle cx="8" cy="8.5" r="1.4" fill="#fff"/><circle cx="14" cy="7" r="1.2" fill="#fff"/>',
+  vines:'<path d="M4 21c1-6 4-9 8-9 3 0 4-2 3-4s-4-1-4 1M12 12c4 0 7 3 8 9M7 16c-2-1-3-3-2-5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  harvest:'<path d="M7 4c2.5 2 3.5 4.5 3.5 7a3.5 3.5 0 0 1-7 0C3.5 8.5 4.5 6 7 4zM17 4c2.5 2 3.5 4.5 3.5 7a3.5 3.5 0 0 1-7 0c0-2.5 1-5 3.5-7zM12 11c2.5 2 3.5 4.5 3.5 7a3.5 3.5 0 0 1-7 0c0-2.5 1-5 3.5-7z" fill="currentColor"/>',
+  glow:'<circle cx="12" cy="13" r="5" fill="currentColor"/><path d="M12 2v3M12 21v1M3 13h2M19 13h2M5.6 6.6l2 2M18.4 6.6l-2 2M5.6 19.4l2-2M18.4 19.4l-2-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  wind:'<path d="M3 8h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 18h8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  roots:'<path d="M12 3v7M12 10c-4 1-6 4-7 9M12 10c4 1 6 4 7 9M12 10v11M8.5 15l-3 1M15.5 15l3 1" stroke="currentColor" stroke-width="2.3" fill="none" stroke-linecap="round"/><circle cx="12" cy="4" r="2.4" fill="currentColor"/>',
+  star:'<path d="M14 3l1.9 4.6 4.9.4-3.7 3.2 1.1 4.8L14 13.5 9.8 16l1.1-4.8L7.2 8l4.9-.4z" fill="currentColor"/><path d="M8 15l-5 6M5 13l-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  spray:'<path d="M8 9h7v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1z M10 6h3v3h-3z M15 7l4-2 M15 7.5l4 .5 M15 8l3.5 2.5" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
   rain:'<path d="M7 4c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6zM17 9c2 3 3 4.6 3 6a3 3 0 0 1-6 0c0-1.4 1-3 3-6z" fill="currentColor"/>',
   honey:'<path d="M12 3c3.5 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6 6-11z" fill="currentColor"/>',
   scent:'<circle cx="6" cy="17" r="2" fill="currentColor"/><circle cx="11" cy="12" r="2" fill="currentColor"/><circle cx="16" cy="9" r="2" fill="currentColor"/><circle cx="20" cy="4.5" r="2" fill="currentColor"/>'};
 // the four skills sit in a row over the bottom of the garden; a ring in the player's colour fills up; when it is full the ring turns green
 function skillBar(){if(mode!=='play'||!w.cd[1])return'';
-  const act=P=>P==='rain'?(w.rains.filter(r=>r.o===1).at(-1)?.until??0):P==='scent'?(w.scent[1]||0):P==='honey'?Math.max(0,...w.ns.map(n=>n.o===1?n.honey||0:0)):0;
-  return POW.map(P=>{const left=w.cd[1][P]-w.t,on=left<=0,a=act(P)-w.t,pc=on?100:Math.round(100-left/CHARGE[P]*100),dur={scent:SCENT,honey:HONEY,rain:RAIN}[P]||1,ap=a>0?Math.round(a/dur*100):0;
+  const act=P=>P==='rain'?(w.rains.filter(r=>r.o===1).at(-1)?.until??0):P==='scent'?(w.scent[1]||0):P==='honey'?Math.max(0,...w.ns.map(n=>n.o===1?n.honey||0:0)):P==='shield'?Math.max(0,...w.ns.map(n=>n.o===1?n.shield||0:0)):P==='feast'?(w.feast[1]||0):P==='wind'?(w.wind[1]||0):P==='vines'?(w.vines.filter(r=>r.o===1).at(-1)?.until??0):P==='glow'?(w.glow.filter(r=>r.o===1).at(-1)?.until??0):0;
+  return w.pow.map(P=>{const left=w.cd[1][P]-w.t,on=left<=0,a=act(P)-w.t,pc=on?100:Math.round(100-left/CHARGE[P]*100),dur={scent:SCENT,honey:HONEY,rain:RAIN,shield:SHIELD,feast:FEAST,vines:VINES,glow:GLOW,wind:WIND}[P]||1,ap=a>0?Math.round(a/dur*100):0;
     return `<button data-k="${P}" class="sk${on?' ready':''}${aim===P?' aim':''}${a>0?' live':''}" style="--p:${pc}%;--a:${ap}%" aria-label="${tx('pn')[P]}${on?'':', '+Math.ceil(left)+' s'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PICO[P]}</svg></button>`}).join('')}
 function hud(){$('soil').classList.toggle('slim',mode==='play'||mode==='done');
   $('name').textContent=mode==='home'?tx('map'):mode==='story'?(st?fName(st.i):''):curName();$('pause').classList.toggle('hide',mode==='story');$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
@@ -779,14 +854,14 @@ function hud(){$('soil').classList.toggle('slim',mode==='play'||mode==='done');
 let skd=null;
 $('orders').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-k]');if(!b||mode!=='play'||w.over)return;e.preventDefault();const P=b.dataset.k;sel=-1;note='';aim=false;
   if(!ready(w,1,P)){say(`${tx('pn')[P][0].toUpperCase()+tx('pn')[P].slice(1)}: ${tx('pd')[P]} ${tx('readyIn')(Math.ceil(w.cd[1][P]-w.t))}`);hud();return}
-  const g=document.createElement('div'),r=cv.getBoundingClientRect(),px=P==='spray'?Math.round(2*SPRAY*V.s/V.d):58;g.className='skghost';g.style.width=g.style.height=Math.max(58,px)+'px';g.innerHTML=`<svg viewBox="0 0 24 24">${PICO[P]}</svg>`;document.body.appendChild(g);
+  const g=document.createElement('div'),r=cv.getBoundingClientRect(),px={spray:SPRAY,vines:VINE_R,star:STAR_R}[P]?Math.round(2*{spray:SPRAY,vines:VINE_R,star:STAR_R}[P]*V.s/V.d):58;g.className='skghost';g.style.width=g.style.height=Math.max(58,px)+'px';g.innerHTML=`<svg viewBox="0 0 24 24">${PICO[P]}</svg>`;document.body.appendChild(g);
   skd={P,g,on:false};skMove(e)});
 const skMove=e=>{if(!skd)return;skd.g.style.left=e.clientX+'px';skd.g.style.top=e.clientY+'px';const r=cv.getBoundingClientRect();skd.on=e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom;skd.g.style.opacity=skd.on?1:.55};
 document.addEventListener('pointermove',skMove);
 const skEnd=e=>{if(!skd)return;const {P,g}=skd;skMove(e);const on=skd.on;g.remove();skd=null;if(e.type==='pointercancel')return;
   if(!on){say(tx('dragHint'));hud();return}
   const p=pos(e);let ok=false;
-  if(P==='spray')ok=usePow(w,1,'spray',p.x,p.y);else if(P==='honey'){const n=at(p.x,p.y);ok=!!n&&usePow(w,1,'honey',n);if(!ok)say(tx('hint').honey)}else ok=usePow(w,1,P);
+  if(['spray','vines','star'].includes(P))ok=usePow(w,1,P,p.x,p.y);else if(['honey','shield','roots'].includes(P)){const n=at(p.x,p.y);ok=!!n&&usePow(w,1,P,n);if(!ok)say(tx('hint')[P])}else ok=usePow(w,1,P);
   hud()};
 document.addEventListener('pointerup',skEnd);document.addEventListener('pointercancel',skEnd);
 $('orders').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.s)share=+b.dataset.s;if(b.dataset.cyc)share=share>=1?.25:share+.25;hud()});
@@ -798,8 +873,11 @@ function home(){mode='home';picking=false;aim=false;st=null;$('story').classList
   w={k:0,L:{},ns:[],us:[],walk:[],diff:'Normal',cd:{},rains:[],scent:{},log:[],shots:[],puffs:[]};
   $('home').classList.remove('hide');$('play').classList.add('hide');
   homeBtns();paintGarden();hud()}
-function homeBtns(){$('tapmap').textContent=tx('tapMap');const tot3=LV.reduce((a,l,i)=>a+starsOf(i),0);
-  $('lv').innerHTML=`<span class="st">★ ${tot3} / ${LV.length*3}<span class="purse">${seedIco}${P.seeds}</span></span><span>${tx('starsHint')}</span>`;
+const HERO=[['Pip',['The red princess','Die rote Prinzessin']],['Tamo',['The leafcutter','Der Blattschneider']],['Luma',['The night flyer','Die Nachtfliegerin']]];
+function homeBtns(){$('tapmap').textContent=tx('tapMap');const c=P.camp,H=HERO[c];
+  $('home').querySelector('h1').innerHTML=`<button class="cp" data-cp="-1" aria-label="${tx('prevC')}">‹</button><span class="ch"><b>${H[0]}</b><small>${tx('campN')(c+1)} · ${H[1][de()?1:0]}</small></span><button class="cp" data-cp="1" aria-label="${tx('nextC')}">›</button>`;
+  $('home').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const n=(P.camp+ +b.dataset.cp+3)%3;setCamp(n);if(campOpen(n)&&!P.seenC[n]&&n){P.seenC[n]=true;save();playStory(FILMS.findIndex(F=>F.c===n))}else home()});const tot3=LV.reduce((a,l,i)=>a+starsOf(i),0);
+  $('lv').innerHTML=`<span class="st">★ ${tot3} / ${LV.length*3}<span class="purse">${seedIco}${P.seeds}</span></span><span>${campOpen(c)?tx('starsHint'):tx('campLock')(c)}</span>`;
   $('tapmap').style.display='none';$('meta').innerHTML=`<button id="blearn" class="${P.tut<TUT.length&&!P.won?'go':''}">${tx('learn')}</button><button id="bup">${tx('stronger')}</button><button id="bhill">${tx('myHill')}</button>`;$('blearn').onclick=tutList;$('bup').onclick=upgrades;$('bhill').onclick=myHill;
   $('diff').innerHTML=Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d===P.diff?'on':''}" aria-pressed="${d===P.diff}">${tx('diff')[d]}</button>`).join('')}
 // ---------- lasting progress: seeds from every garden, upgrades and a home hill to decorate ----------
@@ -843,7 +921,7 @@ function tutList(){open(`<h2 tabindex="-1" autofocus>${tx('learn')}</h2><p>${tx(
 function tutEnded(){const k=w.k,win=w.over>0;mode='done';const fresh=win&&k>=P.tut,seeds=fresh?5:0;if(win)P.tut=Math.max(P.tut,k+1);P.seeds+=seeds;save();const last=k+1>=TUT.length;
   open(win?`<h2>${tx('lessonDone')}</h2>${last?`<p>${tx('tutAll')}</p>`:''}${seeds?`<p class="purse">${seedIco}<b>${tx('gotSeeds')(seeds)}</b></p>`:''}${last?`<button class="go" id="d">${tx('toCamp')}</button>`:`<button class="go" id="a">${tx('nextL')}${tName(k+1)}</button>`}<button id="b">${tx('again')}</button>${last?'':`<button id="d">${tx('choose')}</button>`}`:`<h2>${tx('lost')}</h2><p>${tx('lostTip')}</p><button class="go" id="b">${tx('retry')}</button><button id="d">${tx('choose')}</button>`);
   if($('a'))on('a',()=>playTut(k+1));on('b',()=>playTut(k));on('d',home)}
-function play(k){mode='play';paused=false;sel=-1;drag=null;note='';aim=false;share=.5;w=world(k,P.diff,boost());$('home').classList.add('hide');$('play').classList.remove('hide');hud();paintGarden()}
+function play(k){mode='play';paused=false;sel=-1;drag=null;note='';aim=false;share=.5;w=world(k,P.diff,boost(),CL()[k]);$('home').classList.add('hide');$('play').classList.remove('hide');hud();paintGarden()}
 let picking=false;
 
 $('diff').addEventListener('click',e=>{const b=e.target.closest('button');if(b){P.diff=b.dataset.d;save();home()}});
@@ -859,12 +937,14 @@ function gameMenu(was){paused=true;hud();
 function settings(was){open(`<div class="mhead"><h2 tabindex="-1" autofocus>${tx('settings')}</h2><button id="mx" class="mx" aria-label="${tx('back')}">✕</button></div><div class="mbody"><button id="sm">${tx(P.music?'musOn':'musOff')}</button><button id="sl">${tx('langB')}</button><button class="go" id="a">${tx('back')}</button></div>`);dlg.className='menu';
   $('sm').onclick=()=>{$('mus').click();settings(was)};$('sl').onclick=()=>{P.lang=de()?'en':'de';save();document.documentElement.lang=P.lang;musBtn();hud();settings(was)};
   $('a').onclick=$('mx').onclick=()=>gameMenu(was)}
-function ended(){if(w.tut)return tutEnded();const k=w.k,win=w.over>0,T=w.t/DIFF[w.diff].speed,m=Math.floor(T/60),s=String(Math.floor(T%60)).padStart(2,'0');mode='done';const before=P.won,got=STARS_OF[w.diff];const fresh=win&&k>=before,seeds=win?6+4*got+(fresh?10:0):3;P.seeds+=seeds;if(win){P.won=Math.max(P.won,k+1);P.stars[k]=Math.max(P.stars[k]||0,got)}save();const sd=`<p class="purse">${seedIco}<b>${tx('gotSeeds')(seeds)}</b>${fresh?tx('first'):''}</p>`;const ch=FILMS.findIndex(F=>F.need>before&&F.need<=P.won);
+function ended(){if(w.tut)return tutEnded();const k=w.k,win=w.over>0,T=w.t/DIFF[w.diff].speed,m=Math.floor(T/60),s=String(Math.floor(T%60)).padStart(2,'0');mode='done';const before=P.won,got=STARS_OF[w.diff];const fresh=win&&k>=before,seeds=win?6+4*got+(fresh?10:0):3;P.seeds+=seeds;if(win){P.won=Math.max(P.won,k+1);P.stars[k]=Math.max(P.stars[k]||0,got)}save();const sd=`<p class="purse">${seedIco}<b>${tx('gotSeeds')(seeds)}</b>${fresh?tx('first'):''}</p>`;const ch=FILMS.findIndex(F=>(F.c||0)===P.camp&&F.need>before&&F.need<=P.won);
   open(win?`<h2>${tx(k+1<LV.length?'won':'wonAll')}</h2><p class="big">${[1,2,3].map(n=>n<=got?'★':'☆').join('')}</p><p>${tx('took')(ln(k),m+':'+s)}</p>${sd}${ch>0?`<button class="go" id="sc">${tx('newCh')}${fName(ch)}</button>`:''}${k+1<LV.length?`<button class="go" id="a">${tx('next')}${ln(k+1)}</button>`:''}<button id="b">${tx('again')}</button><button id="d">${tx('choose')}</button>`:`<h2>${tx('lost')}</h2><p>${tx('lostTip')}</p>${sd}<button class="go" id="b">${tx('retry')}</button><button id="d">${tx('choose')}</button>`);
   if($('sc'))on('sc',()=>playStory(ch,()=>k+1<LV.length?play(k+1):home()));if($('a'))on('a',()=>play(k+1));on('b',()=>play(k));on('d',home)}
 // ---------- story: short films drawn with the game's own pieces. Chapter 1 plays on first start; the rest unlock with gardens ----------
 const SN=(x,y,o,t,l=1)=>({x,y,o,t,l,i:Math.round(x+y),flash:0,g:0,f:0,u:0});
 function sAnt(o,k,x,y,r,sc=1,up){const f=Math.floor(clock*(k==='f'?18:10))%4;if(up)ell(c,x+6*sc,y+11*sc,4.5*sc,2.6*sc,'#2a3d0c55');c.save();c.translate(x,y);c.rotate(r);c.drawImage(ant(o,k,f),-10.5*sc,-10.5*sc,21*sc,21*sc);c.restore()}
+function hero2(h,x,y,r,sc=1.8){if(h==='luma'){sAnt(1,'f',x,y,r,sc);const bx=x-Math.cos(r)*5*sc,by=y-Math.sin(r)*5*sc,gl=c.createRadialGradient(bx,by,0,bx,by,8*sc);gl.addColorStop(0,'#fff6a8');gl.addColorStop(1,'#fff6a800');c.fillStyle=gl;c.beginPath();c.arc(bx,by,8*sc,0,7);c.fill();return}
+  sAnt(1,'g',x,y,r,sc);c.save();c.translate(x,y);c.rotate(r);c.fillStyle='#5fae3e';c.strokeStyle='#2f6a22';c.lineWidth=.8;c.beginPath();c.ellipse(-1*sc,-6*sc,7*sc,4*sc,-.4,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(-7*sc,-3*sc);c.lineTo(5*sc,-9*sc);c.stroke();c.restore()}
 function pip(x,y,r,sc=1.8){sAnt(1,'g',x,y,r,sc);const hx=x+Math.cos(r)*4.3*sc,hy=y+Math.sin(r)*4.3*sc;c.fillStyle='#ffc91f';c.strokeStyle='#7a5800';c.lineWidth=.7;c.beginPath();
   for(let i=0;i<10;i++){const a=i*Math.PI/5+r,R=i%2?1.6*sc:3*sc;c.lineTo(hx+Math.cos(a)*R,hy+Math.sin(a)*R)}c.closePath();c.fill();c.stroke()}
 function march(o,k,ax,ay,bx,by,n,t,sp=30,gap=13,gone){const L=Math.hypot(bx-ax,by-ay),r=Math.atan2(by-ay,bx-ax);
@@ -908,7 +988,47 @@ const FILMS=[
   {d:8,s:['The last nest turns red. The garden is quiet again.','Das letzte Nest wird rot. Der Garten ist wieder still.'],
    f:t=>{nests([SN(60,440,1,'hill',2),SN(300,440,1,'wing',2),SN(60,60,1,'burrow',2),SN(300,60,t>2?1:4,'hill',2),SN(180,250,1,'leaf')]);circle(1,'g',60,440,5,40,t,.3);circle(1,'f',300,440,4,42,t,-.3)}},
   {d:9,s:['Pip becomes queen of the red hill. On warm evenings her flyers still circle over the pond.','Pip wird Königin des roten Hügels. An warmen Abenden kreisen ihre Flieger noch immer über dem Teich.'],
-   f:t=>{circle(1,'f',180,250,7,95,t,.35);pip(180,250,-1.571,2.2);c.fillStyle=`rgba(255,140,60,${Math.min(.22,t*.04)})`;c.fillRect(-60,-60,MW+120,MH+120)}}]}];
+   f:t=>{circle(1,'f',180,250,7,95,t,.35);pip(180,250,-1.571,2.2);c.fillStyle=`rgba(255,140,60,${Math.min(.22,t*.04)})`;c.fillRect(-60,-60,MW+120,MH+120)}}]},
+ {c:1,need:0,hero:'tamo',n:['Tamo and the autumn garden','Tamo und der Herbstgarten'],L:{theme:'autumn'},sc:[
+  {d:7,s:['Autumn has come to the garden. Leaves fall, and the leafcutters of the red hill are busy.','Der Herbst ist in den Garten gekommen. Blätter fallen, und die Blattschneider vom roten Hügel haben viel zu tun.'],
+   f:t=>{nests([SN(180,270,1,'hill',2)]);circle(1,'g',180,270,8,46,t,.45)},
+   v:{nests:[[180,270,1,'hill',2]],ci:[[1,'g',180,270,8,46,.45]],cam:{a:[180,560,170],b:[180,410,85],la:[180,270]}}},
+  {d:7,s:['Tamo is the strongest leafcutter. He carries leaves bigger than himself.','Tamo ist der stärkste Blattschneider. Er trägt Blätter, die grösser sind als er selbst.'],
+   f:t=>{nests([SN(100,400,1,'hill',2),SN(260,170,0,'leaf')]);const p=Math.min(1,t*26/283),r=Math.atan2(-230,160);march(1,'g',100,400,260,170,5,t-1.2,26,16);hero2('tamo',100+160*p,400-230*p,r)},
+   v:{nests:[[100,400,1,'hill',2],[260,170,0,'leaf',1]],m:[[1,'g',100,400,260,170,5,26,16,1.2]],pip:t=>{const p=Math.min(1,t*26/283);return[100+160*p,400-230*p,Math.atan2(-230,160),p<1?1:0]},cam:{a:[40,470,70],b:[190,330,80],la:[100,400],lb:[260,190]}}},
+  {d:7,s:['But the blue colony from the hedge wants the warm nests before winter.','Doch das blaue Volk aus der Hecke will die warmen Nester noch vor dem Winter.'],
+   f:t=>{nests([SN(180,80,2,'hill',2),SN(180,260,t>5.9?2:0,'hill'),SN(180,435,1,'hill',2)]);march(2,'g',180,80,180,260,9,t,30)},
+   v:{nests:[[180,80,2,'hill',2],[180,260,0,'hill',1,t=>t>5.9?2:0],[180,435,1,'hill',2]],m:[[2,'g',180,80,180,260,9,30,13,0]],cam:{a:[340,330,120],b:[300,230,80],la:[180,200],lb:[180,240]}}},
+  {d:8,s:['Tamo knows the old autumn tricks: leaf shields, mushroom feasts, vines and the great harvest.','Tamo kennt die alten Herbst-Tricks: Blattschilde, Pilzschmaus, Ranken und die grosse Ernte.'],
+   f:t=>{nests([SN(180,430,1,'hill',2),SN(90,270,t>4.3?1:0,'leaf'),SN(270,270,t>3.2?1:0,'hill')]);march(1,'g',180,430,90,270,6,t,42);march(1,'g',180,430,270,270,6,t,42);hero2('tamo',180,380,-1.571)},
+   v:{nests:[[180,430,1,'hill',2],[90,270,0,'leaf',1,t=>t>4.3?1:0],[270,270,0,'hill',1,t=>t>3.2?1:0]],m:[[1,'g',180,430,90,270,6,42,13,0],[1,'g',180,430,270,270,6,42,13,0]],pip:()=>[180,380,-1.571,0],cam:{a:[180,560,90],b:[180,560,300],la:[180,380],lb:[180,250]}}}]},
+ {c:1,need:10,hero:'tamo',n:['Ready for winter','Bereit für den Winter'],L:{theme:'autumn'},sc:[
+  {d:8,s:['The last nest is red. Every leaf garden is full, and the store rooms are packed.','Das letzte Nest ist rot. Jeder Blättergarten ist voll, und die Vorratskammern sind gepackt.'],
+   f:t=>{nests([SN(70,420,1,'hill',2),SN(290,420,1,'leaf'),SN(70,90,1,'leaf'),SN(290,90,t>2?1:2,'hill',2)]);circle(1,'g',180,250,8,70,t,.35)},
+   v:{nests:[[70,420,1,'hill',2],[290,420,1,'leaf',1],[70,90,1,'leaf',1],[290,90,2,'hill',2,t=>t>2?1:2]],ci:[[1,'g',180,250,8,70,.35]],cam:{a:[180,720,420],b:[180,620,460],la:[180,250]}}},
+  {d:9,s:['Tamo lays down his last leaf. Under the leaves, the red hill sleeps warm through the winter.','Tamo legt sein letztes Blatt ab. Unter dem Laub schläft der rote Hügel warm durch den Winter.'],
+   f:t=>{nests([SN(180,260,1,'hill',3)]);hero2('tamo',180,330,-1.571,2.2);c.fillStyle=`rgba(255,160,80,${Math.min(.22,t*.04)})`;c.fillRect(-60,-60,MW+120,MH+120)},
+   v:{nests:[[180,260,1,'hill',3]],ci:[[1,'g',180,260,6,44,.25]],pip:()=>[180,330,-1.571,0],sun:1,cam:{a:[140,420,40],b:[180,390,60],la:[180,280]}}}]},
+ {c:2,need:0,hero:'luma',n:['Luma and the night garden','Luma und der Nachtgarten'],L:{theme:'night',water:[[[-20,245],[120,238],[240,252],[380,245]],34]},sc:[
+  {d:7,s:['When the moon rises, the garden belongs to the night flyers.','Wenn der Mond aufgeht, gehört der Garten den Nachtfliegern.'],
+   f:t=>{nests([SN(180,420,1,'wing',2)]);circle(1,'f',180,420,7,60,t,.5)},
+   v:{nests:[[180,420,1,'wing',2]],ci:[[1,'f',180,420,7,60,.5]],cam:{a:[180,640,170],b:[180,520,90],la:[180,400]}}},
+  {d:7,s:['Luma, a young queen with glowing wings, flies over the silver stream.','Luma, eine junge Königin mit leuchtenden Flügeln, fliegt über den Silberbach.'],
+   f:t=>{nests([SN(180,430,1,'wing',2),SN(180,90,0,'hill')]);const p=Math.min(1,t*40/340);march(1,'f',180,430,180,90,6,t-1,40,18);hero2('luma',180,430-340*p,-1.571)},
+   v:{nests:[[180,430,1,'wing',2],[180,90,0,'hill',1]],m:[[1,'f',180,430,180,90,6,40,18,1]],pip:t=>{const p=Math.min(1,t*40/340);return[180,430-340*p,-1.571,p<1?1:0]},cam:{a:[-40,330,70],b:[40,250,90],la:[180,330],lb:[180,160]}}},
+  {d:7,s:['But in the dark, rival colonies creep closer to the sleeping nests.','Doch im Dunkeln schleichen fremde Völker näher an die schlafenden Nester.'],
+   f:t=>{nests([SN(60,80,4,'hill',2),SN(300,80,2,'hill',2),SN(180,300,t>5.5?4:0,'hill')]);march(4,'g',60,80,180,300,8,t,28);march(2,'g',300,80,180,300,6,t,26)},
+   v:{nests:[[60,80,4,'hill',2],[300,80,2,'hill',2],[180,300,0,'hill',1,t=>t>5.5?4:0]],m:[[4,'g',60,80,180,300,8,28,13,0],[2,'g',300,80,180,300,6,26,13,0]],cam:{a:[180,560,110],b:[180,480,80],la:[180,250]}}},
+  {d:8,s:['Luma calls the fireflies, the night wind, the old roots and the falling stars.','Luma ruft die Glühwürmchen, den Nachtwind, die alten Wurzeln und die Sternschnuppen.'],
+   f:t=>{nests([SN(180,430,1,'wing',2)]);circle(1,'f',180,330,8,90,t,.4);hero2('luma',180,330,-1.571,2)},
+   v:{nests:[[180,430,1,'wing',2]],ci:[[1,'f',180,330,8,90,.4]],pip:()=>[180,330,-1.571,.3],sparkle:[180,330],cam:{a:[180,560,80],b:[180,520,160],la:[180,330]}}}]},
+ {c:2,need:10,hero:'luma',n:['Midnight peace','Mitternachtsfrieden'],L:{theme:'night'},sc:[
+  {d:8,s:['At midnight the last rival nest turns red. The night garden is quiet.','Um Mitternacht wird das letzte fremde Nest rot. Der Nachtgarten ist still.'],
+   f:t=>{nests([SN(60,420,1,'wing',2),SN(300,420,1,'hill',2),SN(60,90,1,'wing'),SN(300,90,t>2?1:4,'hill',2)]);circle(1,'f',180,250,8,90,t,.35)},
+   v:{nests:[[60,420,1,'wing',2],[300,420,1,'hill',2],[60,90,1,'wing',1],[300,90,4,'hill',2,t=>t>2?1:4]],ci:[[1,'f',180,250,8,90,.35]],cam:{a:[180,720,420],b:[180,620,460],la:[180,250]}}},
+  {d:9,s:['Luma becomes queen of the night flyers. Her lights keep watch until morning.','Luma wird Königin der Nachtflieger. Ihre Lichter halten Wache bis zum Morgen.'],
+   f:t=>{circle(1,'f',180,250,7,95,t,.35);hero2('luma',180,250,-1.571,2.2)},
+   v:{ci:[[1,'f',180,250,7,95,.35]],pip:()=>[180,250,-1.571,0],sparkle:[180,250],cam:{a:[180,430,60],b:[180,350,38],la:[180,250]}}}]}];
 let st=null;
 const fName=i=>FILMS[i].n[de()?1:0];
 function playStory(i,after){mode='story';paused=false;sel=-1;drag=null;aim=false;picking=false;if(i===0&&!P.seen){P.seen=true;save()}
@@ -923,8 +1043,8 @@ function storyFrame(d){st.t+=d;const S=FILMS[st.i].sc[st.s];if(st.t>S.d+1.5){nex
   if(st.three&&F3.scn){render3(st.t,d);$('cv3').style.opacity=Math.min(1,.15+st.t/.6);return}
   if(!bg)return;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);setV(c);
   const S2=FILMS[st.i].sc[st.s];S2.f(st.t);const a=Math.min(1,st.t/.6);if(a<1){c.setTransform(1,0,0,1,0,0);c.fillStyle=`rgba(44,24,12,${(1-a)*.85})`;c.fillRect(0,0,cv.width,cv.height)}}
-function storyList(){open(`<h2>${tx('story')}</h2>${FILMS.map((F,i)=>{const ok=OPEN_ALL||P.won>=F.need;return`<button id="sf${i}" class="pk${i===0?' go':''}" ${ok?'':'disabled'}><b>${i+1}. ${fName(i)}</b><small>${ok?FILMS[i].sc.length+' '+tx('scenes'):tx('lockS')(F.need)}</small></button>`}).join('')}<button id="sx">${tx('ok')}</button>`);
-  FILMS.forEach((F,i)=>{if(OPEN_ALL||P.won>=F.need)on('sf'+i,()=>playStory(i))});on('sx')}
+function storyList(){let nr=0;open(`<h2>${tx('story')}</h2>${FILMS.map((F,i)=>{if((F.c||0)!==P.camp)return'';const ok=OPEN_ALL||P.won>=F.need;return`<button id="sf${i}" class="pk${!nr?' go':''}" ${ok?'':'disabled'}><b>${++nr}. ${fName(i)}</b><small>${ok?FILMS[i].sc.length+' '+tx('scenes'):tx('lockS')(F.need)}</small></button>`}).join('')}<button id="sx">${tx('ok')}</button>`);
+  FILMS.forEach((F,i)=>{if((F.c||0)===P.camp&&(OPEN_ALL||P.won>=F.need))on('sf'+i,()=>playStory(i))});on('sx')}
 $('snext').onclick=nextScene;
 // ---------- story in 3D (three.js, loaded only when a film starts; the 2D film stays as a fallback) ----------
 const THREE_SRC=['https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'];
@@ -959,7 +1079,9 @@ function ant3(o,k,sc=1,crown){const T=THREE,a=new T.Group(),b=new T.Group();a.ad
   const wings=[];if(k==='f'){const wm=M3('wing',()=>new T.MeshPhongMaterial({color:0xf4fbff,transparent:true,opacity:.6,side:T.DoubleSide,depthWrite:false,shininess:90}));
     const wg=G3('wingG',()=>{const g=new T.PlaneGeometry(2.6,8);g.rotateX(-Math.PI/2);g.translate(-.6,0,4);return g});
     for(const s of [1,-1])for(const f of [0,1]){const p=new T.Group();p.position.set(f?.9:-.3,1.2,s*.6);const w=new T.Mesh(wg,wm);w.scale.set(f?1:.75,1,s*(f?1:.8));p.add(w);p.rotation.y=s*(f?-.35:-.75);b.add(p);wings.push({p,s})}}
-  if(crown){const cm=phong('#ffc91f',100);const band=mesh3(G3('crown',()=>new T.CylinderGeometry(1.3,1.5,.9,10,1,true)),cm);band.position.set(3.9,2,0);b.add(band);
+  if(crown==='tamo'){const lm=phong('#5fae3e',40),lf=mesh3(SPH(),lm);lf.scale.set(6,.5,3.6);lf.position.set(-2,5.4,0);lf.rotation.z=-.35;b.add(lf)}
+  else if(crown==='luma'){const gm=M3('lumaGlow',()=>new T.MeshBasicMaterial({color:0xfff38a}));const gl=mesh3(SPH(),gm,false);gl.scale.set(3,2.4,2.5);gl.position.set(-6,0,0);b.add(gl)}
+  else if(crown){const cm=phong('#ffc91f',100);const band=mesh3(G3('crown',()=>new T.CylinderGeometry(1.3,1.5,.9,10,1,true)),cm);band.position.set(3.9,2,0);b.add(band);
     for(let i=0;i<5;i++){const cn=mesh3(G3('cone',()=>new T.ConeGeometry(.45,1.4,5)),cm);const an=i*1.2566;cn.position.set(3.9+Math.cos(an)*1.35,2.9,Math.sin(an)*1.35);b.add(cn)}}
   a.userData={k,o,b,legs,ant,wings};a.scale.setScalar(sc);return a}
 function poseAnt(a,x,y,r,t,move=1){const T=THREE,U=a.userData;a.position.set(x-180,0,y-250);a.rotation.y=-r;
@@ -996,13 +1118,14 @@ function water3(L,scn){const T=THREE,rib=(pts,wd,y,m)=>{const P=[[pts[0][0]-320,
 // ---- one scene ----
 function build3(F,S){const T=THREE,V=S.v,scn=new T.Scene();scn.background=new T.Color(0xcfe9a8);scn.fog=new T.Fog(0xcfe9a8,420,1000);
   F3.hemi=new T.HemisphereLight(0xfff6e0,0x4f6f24,.5);scn.add(F3.hemi);const sun=F3.sun=new T.DirectionalLight(0xfff1d6,.72);sun.position.set(-160,300,120);sun.castShadow=true;
+  const TH=F.L&&F.L.theme;if(TH==='night'){scn.background=new T.Color(0x1b2448);scn.fog=new T.Fog(0x1b2448,380,950);F3.hemi.intensity=.38;F3.hemi.color.set(0x9fb2ff);sun.intensity=.42;sun.color.set(0xb8c4ff)}else if(TH==='autumn'){scn.background=new T.Color(0xf3d8a0);scn.fog=new T.Fog(0xf3d8a0,420,1000);sun.color.set(0xffd49a)}
   sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-330,right:330,top:330,bottom:-330,near:10,far:900});sun.shadow.bias=-.0008;scn.add(sun);
   const gr=mesh3(G3('ground',()=>{const p=new T.PlaneGeometry(1400,1500);p.rotateX(-Math.PI/2);return p}),F3.lawn,false);scn.add(gr);water3(F.L,scn);
   const E=[];
   for(const n of V.nests||[]){const g=nest3(n[0],n[1],n[2],n[3],n[4]);scn.add(g);E.push({type:'n',g,own:n[5]})}
   for(const m of V.m||[]){const [o,k,ax,ay,bx,by,n,sp,gap,delay,gone]=m,list=[];for(let i=0;i<n;i++){const a=ant3(o,k);scn.add(a);list.push(a)}E.push({type:'m',list,ax,ay,bx,by,sp,gap,delay,gone})}
   for(const q of V.ci||[]){const [o,k,cx,cy,n,rad,sp]=q,list=[];for(let i=0;i<n;i++){const a=ant3(o,k);scn.add(a);list.push(a)}E.push({type:'c',list,cx,cy,rad,sp})}
-  if(V.pip){const a=ant3(1,'g',1.8,1);scn.add(a);E.push({type:'p',a,f:V.pip})}
+  if(V.pip){const a=ant3(1,F.hero==='luma'?'f':'g',1.8,F.hero||1);scn.add(a);E.push({type:'p',a,f:V.pip})}
   for(const s of V.spit||[]){const b=mesh3(SPH(),M3('glow',()=>new T.MeshBasicMaterial({color:0xe9ff6b})),false);b.scale.setScalar(2);scn.add(b);E.push({type:'s',b,s})}
   if(V.sparkle){const list=[];for(let i=0;i<10;i++){const b=mesh3(SPH(),M3('spark',()=>new T.MeshBasicMaterial({color:0xfff6c8})),false);scn.add(b);list.push(b)}E.push({type:'k',list,c:V.sparkle})}
   F3.scn=scn;F3.ents=E;F3.spec=V;F3.cam=F3.cam||new T.PerspectiveCamera(42,1,1,2200)}
@@ -1039,7 +1162,7 @@ const V3=[
   {nests:[[180,440,1,'hill',3]],ci:[[1,'g',180,330,7,48,.5],[1,'f',180,330,5,80,-.4]],pip:t=>[180,330,-1.571+Math.sin(t)*.3,.3],cam:{a:[140,235,32],b:[215,250,48],la:[180,330]}}],
  [{nests:[[60,440,1,'hill',2],[300,440,1,'wing',2],[60,60,1,'burrow',2],[300,60,4,'hill',2,t=>t>2?1:4],[180,250,1,'leaf',1]],ci:[[1,'g',60,440,5,40,.3],[1,'f',300,440,4,42,-.3]],cam:{a:[180,720,420],b:[180,620,460],la:[180,250]}},
   {ci:[[1,'f',180,250,7,95,.35]],pip:()=>[180,250,-1.571,0],sun:1,cam:{a:[180,430,60],b:[180,350,38],la:[180,250]}}]];
-FILMS.forEach((F,i)=>F.sc.forEach((S,j)=>S.v=V3[i][j]));
+FILMS.forEach((F,i)=>F.sc.forEach((S,j)=>{if(!S.v)S.v=V3[i][j]}));
 // Android back key (MainActivity calls this): close a dialog, open the menu, or leave the app from the home screen
 let backT=0;window.hwBack=()=>{if(mode==='story'&&!dlg.open){endStory();return'ok'}if(dlg.open){if(firstLang||picking)return'ok';if(mode==='done'){$('d').click();return'ok'}if(mode==='play'&&$('a')){$('a').click();return'ok'}shut();return'ok'}if(mode==='play'&&aim){aim=false;hud();return'ok'}if(mode==='play'){$('leave').click();return'ok'}
   // on the garden map the first back only warns; a second one within 2.5 s closes the app
@@ -1091,8 +1214,8 @@ function splash(done){const el=document.createElement('div');el.id='splash';el.i
   const go=()=>{if(fin)return;fin=true;el.classList.add('out');setTimeout(()=>{el.remove();done()},450)};el.onclick=()=>{if(ready)go()};
   const tick=now=>{if(fin)return;const t=(now-t0)/1000,p=Math.min(1,t/2.2)*(ready?1:.85);paintSplash(cv,t,p);if(p>=1&&t>2.4)go();else requestAnimationFrame(tick)};requestAnimationFrame(tick)}
 // ---------- what is new: shown once after an update ----------
-const VER='1.6',NEWS={en:['A nest shows its number of ants once you have held it.','New pause menu with settings for music and language.','Taking a leaf garden makes honey flash above it.','Learning campaign: five short lessons that show everything, step by step.','Seeds from every garden: buy lasting upgrades (Upgrades) and decorate your own hill (My hill).','Skills: drag them onto the garden. A green ring means ready, an orange ring shows how long a skill still works.','More room for the garden: hints now appear right in the garden. In landscape the bar stays at the bottom.','A new loading page.'],
- de:['Ein Nest zeigt seine Ameisenzahl, sobald du es einmal erobert hattest.','Neues Pausenmenü mit Einstellungen für Musik und Sprache.','Wer einen Blättergarten erobert, sieht darüber kurz Honig aufblitzen.','Lernkampagne: fünf kurze Lektionen, die alles Schritt für Schritt zeigen.','Samen aus jedem Garten: Kaufe dauerhafte Verbesserungen (Stärker) und schmücke deinen eigenen Hügel (Mein Hügel).','Fähigkeiten ziehst du jetzt aufs Spielfeld. Ein grüner Ring heisst bereit, ein oranger Ring zeigt, wie lange sie noch wirkt.','Mehr Platz fürs Spielfeld: Hinweise erscheinen direkt im Garten. Im Querformat bleibt die Leiste unten.','Eine neue Ladeseite.']};
+const VER='1.7',NEWS={en:['Three campaigns with three heroes: Pip, Tamo the leafcutter (autumn garden) and Luma the night flyer (night garden). Switch with the arrows on the main screen.','Tamo and Luma each bring four new skills, and each has their own story films.','A nest shows its number of ants once you have held it.','New pause menu with settings for music and language.','Taking a leaf garden makes honey flash above it.','Learning campaign: five short lessons that show everything, step by step.','Seeds from every garden: buy lasting upgrades (Upgrades) and decorate your own hill (My hill).','Skills: drag them onto the garden. A green ring means ready, an orange ring shows how long a skill still works.','More room for the garden: hints now appear right in the garden. In landscape the bar stays at the bottom.','A new loading page.'],
+ de:['Drei Kampagnen mit drei Helden: Pip, Tamo der Blattschneider (Herbstgarten) und Luma die Nachtfliegerin (Nachtgarten). Wechseln mit den Pfeilen im Hauptbildschirm.','Tamo und Luma bringen je vier neue Fähigkeiten und eigene Story-Filme mit.','Ein Nest zeigt seine Ameisenzahl, sobald du es einmal erobert hattest.','Neues Pausenmenü mit Einstellungen für Musik und Sprache.','Wer einen Blättergarten erobert, sieht darüber kurz Honig aufblitzen.','Lernkampagne: fünf kurze Lektionen, die alles Schritt für Schritt zeigen.','Samen aus jedem Garten: Kaufe dauerhafte Verbesserungen (Stärker) und schmücke deinen eigenen Hügel (Mein Hügel).','Fähigkeiten ziehst du jetzt aufs Spielfeld. Ein grüner Ring heisst bereit, ein oranger Ring zeigt, wie lange sie noch wirkt.','Mehr Platz fürs Spielfeld: Hinweise erscheinen direkt im Garten. Im Querformat bleibt die Leiste unten.','Eine neue Ladeseite.']};
 function news(){P.ver=VER;save();open(`<h2 tabindex="-1" autofocus>${tx('newsT')(VER)}</h2><ul class="news">${NEWS[de()?'de':'en'].map(x=>`<li>${x}</li>`).join('')}</ul><button class="go" id="ok">${tx('ok')}</button>`);on('ok')}
 const start=d=>{musBtn();if(d&&Number.isInteger(d.won)){P.won=Math.max(P.won,Math.min(LV.length,d.won))}if(P.lang)document.documentElement.lang=P.lang;musBtn();home();ro.observe($('wrap'));requestAnimationFrame(frame);splash(()=>{if(!P.lang){P.ver=VER;pickLang(true)}else if(!P.seen){P.ver=VER;save();playStory(0)}else if(P.ver!==VER)news()})};
 window.claude?.hot?.snapshot?.(()=>P);
