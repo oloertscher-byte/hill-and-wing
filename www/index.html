@@ -225,7 +225,7 @@ const LV3_N=[['First glow','Erstes Leuchten','The night garden is quiet. Take th
  ['Starry streams','Sternenbäche','Two streams full of stars. A shooting star helps.','Zwei Bäche voller Sterne. Eine Sternschnuppe hilft.'],
  ['Midnight','Mitternacht','Three colonies at midnight. The garden must sleep in peace.','Drei Völker um Mitternacht. Der Garten soll in Frieden schlafen.']];
 const LV2=LV.map((L,i)=>{const M=mirX(L);let j=0;return{...M,n:[LV2_N[i][0],LV2_N[i][1]],tip:[LV2_N[i][2],LV2_N[i][3]],pow:POW2,theme:'autumn',
-  nests:M.nests.map(n=>{const q=[...n];if(q[2]>1&&i<9)q[5]=Math.round(q[5]*1.15);else if(q[2]===0&&q[3]==='hill'&&i>=4&&j++%3===1)q[3]='leaf';return q})}});
+  nests:M.nests.map(n=>{const q=[...n];if(q[2]>1)q[5]=Math.round(q[5]*(i<9?1.15:.8));else if(q[2]===0&&q[3]==='hill'&&i>=4&&j++%3===1)q[3]='leaf';return q})}});
 const LV3=LV.map((L,i)=>{let j=0;return{...L,n:[LV3_N[i][0],LV3_N[i][1]],tip:[LV3_N[i][2],LV3_N[i][3]],pow:POW3,theme:'night',
   nests:L.nests.map(n=>{const q=[...n];if(q[2]>1)q[5]=Math.round(q[5]*1.25);else if(q[2]===0&&q[3]==='hill'&&j++%2===1)q[3]=i>=4&&j%4===1?'post':'wing';else if(q[2]===0)q[5]+=2;return q})}});
 const CAMPS=[LV,LV2,LV3];
