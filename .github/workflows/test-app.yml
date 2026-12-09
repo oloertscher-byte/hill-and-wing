@@ -1,6 +1,6 @@
 # Builds two app shells you install once. Both load the game live from GitHub Pages (docs/index.html),
 # so game changes need no new install.
-#  test: "HW Test", ID suffix .test, everything open (the game sees 'HWTest' in the user agent)
+#  test: "HW Test", ID suffix .test, loads docs/beta/ (the test version), everything open (the game sees 'HWTest' in the user agent)
 #  play: "HW Play", ID suffix .play, locked like for a new player
 name: Test apps (APK)
 
@@ -19,7 +19,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - { kind: test, name: 'HW Test', suffix: '.test', ua: 'HWTest', q: '?test=1', icon: '#E8552A', tag: test-app, file: hill-and-wing-test.apk, title: 'Test app (everything open)' }
+          - { kind: test, name: 'HW Test', suffix: '.test', ua: 'HWTest', q: 'beta/?test=1', icon: '#E8552A', tag: test-app, file: hill-and-wing-test.apk, title: 'Test app (everything open)' }
           - { kind: play, name: 'HW Play', suffix: '.play', ua: 'HWPlay', q: '', icon: '#86B93C', tag: play-app, file: hill-and-wing-play.apk, title: 'Player app (like a new player)' }
     steps:
       - uses: actions/checkout@v4
