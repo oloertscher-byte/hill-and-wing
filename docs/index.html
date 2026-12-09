@@ -13,7 +13,7 @@
    LAYOUT one phone screen: strength bar, garden, orders in the soil; centred on wide screens */
 :root{color-scheme:light;--soil:#3b2213;--soil2:#57351f;--ink:#2a170b;--you:#d52b1e;--leaf:#d9f08a}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:var(--vh,100%)}
 body{margin:0;background:#2c180c;color:#fff;font:600 15px/1.3 Grandstander,"Trebuchet MS",sans-serif;overflow:clip;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:var(--ink);background:#fff;border:0;border-radius:10px;min-height:44px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffd02e;outline-offset:2px}
@@ -26,10 +26,10 @@ button{box-shadow:0 3px 0 #00000055;transition:transform .08s,box-shadow .08s}
 button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #00000055}
 button:disabled{box-shadow:none}
 #top{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto auto;gap:8px;align-items:center;padding:8px 10px 10px;background:linear-gradient(#4d2d18,#3b2213);border-bottom:3px solid #2a170b;position:relative;z-index:1}
-#name{font-weight:800;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#name{min-height:42px;display:flex;align-items:center;font-weight:800;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bar{display:flex;height:19px;border-radius:10px;overflow:hidden;background:#2a170b;margin-top:6px;box-shadow:inset 0 1px 3px #000a}
 #bar i{display:block;box-shadow:inset 0 4px 0 #ffffff38,inset 0 -3px 0 #0000002a;transition:width .8s ease;font-style:normal;font-weight:800;font-size:13px;line-height:20px;text-align:center;color:#fff;text-shadow:0 1px 0 #0008;overflow:hidden;white-space:nowrap}
-#top button{padding:2px 10px 0;min-width:76px}
+#top button{padding:2px 10px 0;min-width:52px}
 #mus,#fs{width:44px;min-width:44px!important;padding:0!important;display:grid;place-items:center}
 #fs svg{width:22px;height:22px}
 #fs.on{background:#ffd02e}
@@ -70,6 +70,27 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #ctx{pointer-events:none}
 #ctx button{pointer-events:auto}
 #soil.slim{height:auto;padding:8px 12px}
+#soil.mapp{height:auto;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+#home.mapv h1{display:none}
+#home.mapv #lv:empty{display:none}
+#meta.two.mapm{grid-template-columns:46px 1fr 1fr 46px}
+#meta.mapm .bk{min-height:0;border-radius:50%;width:44px;height:44px;align-self:center;padding:0;background:#ffd02e;color:#3b2213;font-size:28px;font-weight:800;line-height:1;box-shadow:0 3px 0 #9a6410}
+#meta.mapm .chb{margin:0;width:44px;height:44px;align-self:center}
+#diff button small{display:block;font-size:11px;letter-spacing:1px;color:#ffc91f;line-height:1}
+#diff .on small{color:#c98a00}
+#name .mh{display:flex;align-items:center;gap:8px;cursor:pointer}
+#name .mh canvas{position:static;display:block;width:50px;height:36px;border-radius:9px;border:2px solid #2a170b;flex:none;box-shadow:0 2px 0 #0004}
+#name .mh>span{display:flex;flex-direction:column;min-width:0;line-height:1.05}
+#name .mh b{font-size:19px;color:#ffe9b8;text-shadow:0 2px 0 #2a170b}
+#name .mh small{font-size:12.5px;color:#ffd02e;font-weight:800;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#name .mh small .seed{width:12px;height:12px;vertical-align:-1px}
+#name .mh .info{font-size:11px}
+#app.th1{--soil:#4a2410;--soil2:#6e3a17}
+#app.th1 #top{background:linear-gradient(#8a4a1c,#5e2f12);border-bottom-color:#3a1a08}
+#app.th1 #soil{background:radial-gradient(circle,#ffffff0d 0 1.5px,transparent 2.5px) 0 0/23px 19px,linear-gradient(#6a3517,#4a2410 70%);border-top-color:#c0782a}
+#app.th2{--soil:#1f1d42;--soil2:#34305f}
+#app.th2 #top{background:linear-gradient(#34306a,#211e48);border-bottom-color:#120f2c}
+#app.th2 #soil{background:radial-gradient(circle,#ffffff14 0 1.2px,transparent 2px) 0 0/23px 19px,linear-gradient(#2d2a5c,#1f1d42 70%);border-top-color:#5a6fc0}
 #ctx p{flex:none;margin:0;font-size:14px;line-height:1.3;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .btns{display:flex;gap:5px;margin-top:auto}
 #ctx button{flex:1 1 0;height:50px;min-height:0;font-size:13px;line-height:1.1;padding:4px 2px 2px;overflow:hidden;hyphens:auto;overflow-wrap:anywhere}
@@ -109,7 +130,7 @@ dialog .dk button{margin:0;display:flex;align-items:center;gap:6px;text-align:le
 .dk canvas{position:static;width:44px;height:38px;flex:none}
 .dk small{display:flex;align-items:center;font-size:12px;opacity:.8;margin-top:2px}
 .dk .on{outline:3px solid #ffd02e}
-#splash{position:fixed;inset:0;z-index:100;touch-action:none;user-select:none;background:#7cc3e8;transition:opacity .45s}
+#splash{position:fixed;left:0;top:0;width:100%;height:var(--vh,100%);z-index:100;touch-action:none;user-select:none;background:#7cc3e8;transition:opacity .45s}
 #splash canvas{position:absolute;inset:0;width:100%;height:100%}
 #splash.out{opacity:0}
 ul.news{margin:4px 0 6px;padding-left:20px;line-height:1.35}
@@ -707,6 +728,8 @@ function makeSong(style, sr) {
 }
 </script>
 <script>{
+// real visible height: in the full-screen app the web view can reach past the screen bottom, so size the page to the visual viewport
+const fitVV=()=>{const v=window.visualViewport,h=Math.round(v?v.height:innerHeight);if(h>200)document.documentElement.style.setProperty('--vh',h+'px')};fitVV();addEventListener('resize',fitVV);window.visualViewport?.addEventListener('resize',fitVV);
 // TEST: all gardens and story chapters open. Set to false before the Google Play release
 // Test mode opens everything: the test app adds 'HWTest' to its user agent; in a browser add ?test=1 to the address. Players get the normal locked game.
 const TEST=/HWTest/.test(navigator.userAgent)||/[?&]test=1/.test(location.search),OPEN_ALL=TEST,OPEN_CAMPS=TEST;   // OPEN_CAMPS: Tamo and Luma open for testing (levels inside stay in order). Set false before release!
@@ -818,16 +841,25 @@ function paintMap(){const g=sizeCanvas();if(!g)return;let q=4242;const R=()=>(q=
   ell(g,22,484,14,8,INK);ell(g,22,483,13,7,'#c48f54');ell(g,22,481,5,3,'#5b4026');ell(g,22,493,15,3,'#d52b1e88');
   g.setTransform(1,0,0,1,0,0);const vg=g.createRadialGradient(bg.width/2,bg.height/2,Math.min(bg.width,bg.height)*.3,bg.width/2,bg.height/2,Math.hypot(bg.width,bg.height)*.62);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#4a2a1077');g.fillStyle=vg;g.fillRect(0,0,bg.width,bg.height);tint(g,['','autumn','night'][P.camp])}
 function star(x,y,r,fill){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,R2=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*R2,y+Math.sin(a)*R2)}c.closePath();c.fillStyle=fill?'#ffc91f':'#e6d0a2';c.fill();c.strokeStyle=fill?'#8a5a00':'#a88d5c';c.lineWidth=1;c.stroke()}
+// a level stop shaped like an ant seen from above, in the hero's colour; the number sits on the abdomen
+const ANTC=[['#e0392b','#8e1c12'],['#d9772a','#83400f'],['#7d63d8','#3b2a86']];
+function antStop(ok,won,n){const [a,b]=ok?ANTC[P.camp]:['#b9ad98','#6f6450'],sh='#3b221355',line='#2a170b';
+  c.strokeStyle=line;c.lineWidth=2;c.lineCap='round';
+  for(const s of [-1,1]){c.beginPath();c.moveTo(s*4,-5);c.lineTo(s*12,-10);c.lineTo(s*14,-15);c.moveTo(s*4,-2);c.lineTo(s*14,-1);c.lineTo(s*17,2);c.moveTo(s*4,1);c.lineTo(s*11,8);c.lineTo(s*12,13);c.stroke();
+    c.beginPath();c.moveTo(s*2,-16);c.quadraticCurveTo(s*5,-23,s*9,-23);c.stroke()}
+  ell(c,1.5,10,13,13,sh);
+  const body=(cx,cy,rx,ry)=>{const g=c.createRadialGradient(cx-rx*.35,cy-ry*.4,1,cx,cy,Math.max(rx,ry));g.addColorStop(0,won||!ok?a:'#fff4d6');g.addColorStop(.25,a);g.addColorStop(1,b);c.beginPath();c.ellipse(cx,cy,rx,ry,0,0,7);c.fillStyle=g;c.fill();c.lineWidth=2;c.strokeStyle=line;c.stroke()};
+  body(0,-13,5.5,5);body(0,-4,4.5,5.5);body(0,9,12,12);
+  c.fillStyle='#fff';c.beginPath();c.arc(-2.4,-14.5,1.3,0,7);c.arc(2.4,-14.5,1.3,0,7);c.fill();
+  if(won){c.strokeStyle='#ffd02e';c.lineWidth=2;c.beginPath();c.ellipse(0,9,14.5,14.5,0,0,7);c.stroke()}
+  c.font='800 14px Grandstander,"Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle=b;c.strokeText(n,0,10);c.fillStyle=ok?'#fff':'#ece3d2';c.fillText(n,0,10)}
 function paintHome(){if(!bg)return;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,0,0);setV(c);
   STOPS.forEach(([x,y],i)=>{const ok=open_(i),won=i<P.won,next=i===P.won,st2=starsOf(i);
-    if(next){c.globalAlpha=.35+.25*Math.sin(clock*3);ell(c,x,y,22,22,'#ffd02e');c.globalAlpha=1}
-    ell(c,x+2,y+4,16,14,'#3b221355');ell(c,x,y,16.5,16.5,'#5b4026');
-    const gr=c.createRadialGradient(x-5,y-6,2,x,y,16);gr.addColorStop(0,ok?(won?'#ffe08a':'#fff0c4'):'#d8ccb4');gr.addColorStop(1,ok?(won?'#d9862a':'#d8a24c'):'#9e907a');ell(c,x,y,15,15,gr);
-    c.save();upright(c,x,y);c.font='800 15px Grandstander,"Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#5b4026';c.strokeText(i+1,0,1);c.fillStyle=ok?'#fff':'#ece3d2';c.fillText(i+1,0,1);
-    for(let k=0;k<3;k++)star((k-1)*12,-22+(k===1?-3:0),5.4,k<st2);c.restore()});
+    if(next){c.globalAlpha=.35+.25*Math.sin(clock*3);ell(c,x,y+2,24,26,'#ffd02e');c.globalAlpha=1}
+    c.save();upright(c,x,y);antStop(ok,won,i+1);    for(let k=0;k<3;k++)star((k-1)*11,-29+(k===1?-3:0),5,k<st2);c.restore()});
   for(const F of FILMS)if(F.need&&(F.c||0)===P.camp){const [x0,y0]=scrollAt(F),ok=filmOk(FILMS.indexOf(F)),x=0,y=0;c.save();upright(c,x0,y0);c.globalAlpha=ok?1:.45;c.fillStyle='#5b4026';c.beginPath();c.roundRect(x-9,y-7,18,14,3);c.fill();c.fillStyle='#fff6dc';c.beginPath();c.roundRect(x-8,y-6,16,12,2);c.fill();
     c.fillStyle='#d52b1e';c.beginPath();c.moveTo(x-3,y-3.5);c.lineTo(x+4,y);c.lineTo(x-3,y+3.5);c.closePath();c.fill();c.globalAlpha=1;c.restore()}}
-function mapTap(p){const i=STOPS.findIndex(([x,y])=>Math.hypot(x-p.x,y-p.y)<22);if(i>=0){if(open_(i))play(i);return}
+function mapTap(p){const i=STOPS.findIndex(([x,y])=>Math.hypot(x-p.x,y-p.y)<24);if(i>=0){if(open_(i))play(i);return}
   const f=FILMS.findIndex(F=>F.need&&(F.c||0)===P.camp&&Math.hypot(scrollAt(F)[0]-p.x,scrollAt(F)[1]-p.y)<14);if(f>=0&&filmOk(f))playStory(f)}
 // each campaign has its own light: Tamo's autumn garden is warm, Luma's night garden is blue with fireflies
 function tint(g,th){if(!th)return;g.save();g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='multiply';g.fillStyle=th==='night'?'#5b6aa8':'#f4c48c';g.fillRect(0,0,bg.width,bg.height);g.globalCompositeOperation='source-over';
@@ -1001,8 +1033,12 @@ function skillBar(){if(mode!=='play'||!w.cd[1])return'';
   const act=P=>P==='rain'?(w.rains.filter(r=>r.o===1).at(-1)?.until??0):P==='scent'?(w.scent[1]||0):P==='honey'?Math.max(0,...w.ns.map(n=>n.o===1?n.honey||0:0)):P==='shield'?Math.max(0,...w.ns.map(n=>n.o===1?n.shield||0:0)):P==='feast'?(w.feast[1]||0):P==='wind'?(w.wind[1]||0):P==='vines'?(w.vines.filter(r=>r.o===1).at(-1)?.until??0):P==='glow'?(w.glow.filter(r=>r.o===1).at(-1)?.until??0):0;
   return w.pow.map(P=>{const left=w.cd[1][P]-w.t,on=left<=0,a=act(P)-w.t,pc=on?100:Math.round(100-left/(CHARGE[P]*scm(w,1,P))*100),dur={scent:SCENT,honey:HONEY,rain:RAIN,shield:SHIELD,feast:FEAST,vines:VINES,glow:GLOW,wind:WIND}[P]*sdm(w,1,P)||1,ap=a>0?Math.round(a/dur*100):0;
     return `<button data-k="${P}" class="sk${on?' ready':''}${aim===P?' aim':''}${a>0?' live':''}" style="--p:${pc}%;--a:${ap}%" aria-label="${tx('pn')[P]}${on?'':', '+Math.ceil(left)+' s'}"><svg viewBox="0 0 24 24" aria-hidden="true">${PICO[P]}</svg></button>`}).join('')}
-function hud(){$('soil').classList.toggle('slim',mode==='play'||mode==='done');$('soil').classList.toggle('hide',mode==='home'&&view==='hub');
-  $('name').textContent=mode==='home'?(view==='hub'?tx('camps'):tx('map')):mode==='story'?(st?fName(st.i):''):curName();$('pause').classList.toggle('hide',mode==='story'||!!(w&&w.mp&&mode!=='home'));$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
+// campaign map header in the top bar: hero picture, name, stars and seeds
+function mapHead(){const c=P.camp,t3=LV.reduce((a,l,i)=>a+starsOf(i),0),k=[c,t3,P.seeds,P.lang].join();if(hud.mk===k)return;hud.mk=k;
+  $('name').innerHTML=`<span class="mh" role="button" tabindex="0"><canvas width="480" height="220"></canvas><span><b>${HERO[c][0]} <i class="info">i</i></b><small>★ ${t3} / ${LV.length*3} · ${seedIco}${P.seeds}</small></span></span>`;
+  drawHero($('name').querySelector('canvas'),c);$('name').querySelector('.mh').onclick=heroInfo}
+function hud(){$('soil').classList.toggle('slim',mode==='play'||mode==='done');const mapv=mode==='home'&&view==='map';$('soil').classList.toggle('mapp',mapv);const th=mapv||((mode==='play'||mode==='done')&&w&&!w.mp&&!w.tut)?P.camp:0;$('app').classList.toggle('th1',th===1);$('app').classList.toggle('th2',th===2);$('soil').classList.toggle('hide',mode==='home'&&view==='hub');
+  if(mapv)mapHead();else{hud.mk='';$('name').textContent=mode==='home'?tx('camps'):mode==='story'?(st?fName(st.i):''):curName()}$('pause').classList.toggle('hide',mode==='story'||!!(w&&w.mp&&mode!=='home'));$('bar').style.visibility=mode==='story'||mode==='home'?'hidden':'';$('leave').textContent=tx(mode==='home'?'help':mode==='story'?'skip':'menu');$('pause').textContent=tx(mode==='home'?'story':paused?'resume':'pause');
   const s=[1,2,3,4].map(o=>w.ns.reduce((a,n)=>a+(n.o===o?tot(n):0),0)+w.us.filter(u=>u.o===o).length),sum=s.reduce((a,b)=>a+b,0)||1;html($('bar'),s.map((v,i)=>v?`<i style="width:${Math.round(v/sum*100)}%;flex:1 1 auto;background:${['#e8362a','#4d6bd0','#f2b90f','#a35de6'][i]}">${v/sum>.12?Math.round(v):''}</i>`:'').join(''));
   if(mode!=='play'){if(mode!=='done')html($('ctx'),'');return}
   $('pause').classList.toggle('on',paused);
@@ -1074,11 +1110,11 @@ function homeBtns(){$('tapmap').textContent=tx('tapMap');const c=P.camp,H=HERO[c
   if(hub){hubCards();const tot=[0,1,2].reduce((a,k)=>a+campStars(k),0);
     $('home').querySelector('h1').innerHTML=`<span class="ch"><b>Hill and Wing</b><small>${tx('pickCamp')}</small></span>`;
     $('lv').innerHTML=`<span class="st">★ ${tot} / ${LV.length*9}<span class="purse">${seedIco}${P.seeds}</span></span>`;$('diff').style.display='none'}
-  else{$('home').querySelector('h1').innerHTML=`<button class="bk" id="bk" aria-label="${tx('toCamps')}">‹</button><span class="ch" role="button" tabindex="0"><b>${H[0]} <i class="info">i</i></b><small>${tx('campN')(c+1)} · ${H[1][de()?1:0]}</small></span>`;
-    $('bk').onclick=()=>{view='hub';home()};setTimeout(()=>{if($('bch'))$('bch').onclick=()=>chests(c)});$('home').querySelector('h1 .ch').onclick=heroInfo;const tot3=LV.reduce((a,l,i)=>a+starsOf(i),0);
-    $('lv').innerHTML=`<span class="st">★ ${tot3} / ${LV.length*3}<span class="purse">${seedIco}${P.seeds}</span><button id="bch" class="chb${chestReady(c)?' rdy':''}" aria-label="${tx('chestT')}">${chestSvg(false,'#c98a3a')}</button></span><span>${campOpen(c)?tx('starsHint'):tx('campLock')(c)}</span>`;$('diff').style.display=''}
-  $('meta').innerHTML=`<button id="bup">${tx('stronger')}</button><button id="bsk">${tx('skB')}</button>`;$('bup').onclick=upgrades;$('bsk').onclick=()=>skillsInfo(P.camp);
-  $('diff').innerHTML=Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d===P.diff?'on':''}" aria-pressed="${d===P.diff}">${tx('diff')[d]}</button>`).join('')}
+  else{$('lv').innerHTML=campOpen(c)?'':`<span>${tx('campLock')(c)}</span>`;$('diff').style.display=''}
+  $('home').classList.toggle('mapv',!hub);$('meta').classList.toggle('mapm',!hub);
+  $('meta').innerHTML=(hub?'':`<button class="bk" id="bk" aria-label="${tx('toCamps')}">‹</button>`)+`<button id="bup">${tx('stronger')}</button><button id="bsk">${tx('skB')}</button>`+(hub?'':`<button id="bch" class="chb${chestReady(c)?' rdy':''}" aria-label="${tx('chestT')}">${chestSvg(false,'#c98a3a')}</button>`);
+  $('bup').onclick=upgrades;$('bsk').onclick=()=>skillsInfo(P.camp);if(!hub){$('bk').onclick=()=>{view='hub';home()};$('bch').onclick=()=>chests(c)}
+  $('diff').innerHTML=Object.keys(DIFF).map(d=>`<button data-d="${d}" class="${d===P.diff?'on':''}" aria-pressed="${d===P.diff}">${tx('diff')[d]}<small>${'★'.repeat(STARS_OF[d])}</small></button>`).join('');hud.mk=''}
 // ---------- lasting progress: seeds from every garden, upgrades and a home hill to decorate ----------
 const UPG=[['g',.04],['f',.04],['u',.04],['spd',.03],['make',.04]],UPCOST=[20,35,55,80,110];
 const boost=()=>{const b={sk:{...P.sk}};for(const [k,per] of UPG)b[k]=1+per*(P.upg[k]||0);return b};
@@ -1462,7 +1498,7 @@ function paintSplash(cv,t,p){const g=cv.getContext('2d'),r=devicePixelRatio||1,W
   g.textAlign='center';g.textBaseline='middle';const fs=Math.min(64*u,W/6.2);g.font=`800 ${fs}px Grandstander,"Trebuchet MS",sans-serif`;g.lineJoin='round';
   for(const [txt,y] of [['Hill and',H*.13],['Wing',H*.13+fs*.95]]){g.lineWidth=fs*.2;g.strokeStyle='#2a170b';g.strokeText(txt,W/2,y+fs*.06);g.lineWidth=fs*.12;g.strokeStyle='#7d0f08';g.strokeText(txt,W/2,y);g.fillStyle='#ffe9b8';g.fillText(txt,W/2,y)}
   if(paintSplash.fact){g.font=`600 ${Math.min(15,W/28)}px Grandstander,"Trebuchet MS",sans-serif`;const words=paintSplash.fact.split(' '),lines=[];let ln2='';for(const wd of words){if(g.measureText(ln2+' '+wd).width>Math.min(W*.86,520)&&ln2){lines.push(ln2);ln2=wd}else ln2=ln2?ln2+' '+wd:wd}lines.push(ln2);const lh=Math.min(15,W/28)*1.3,y0=H-70-(lines.length+1)*lh;g.fillStyle='#2a170bb0';g.beginPath();g.roundRect(W/2-Math.min(W*.9,540)/2,y0-lh*.9,Math.min(W*.9,540),(lines.length+1)*lh+lh*.8,12);g.fill();paintSplash.box=[y0-lh*.9,y0+(lines.length+.8)*lh];g.fillStyle='#fff6e0';lines.forEach((l,i)=>g.fillText(l,W/2,y0+i*lh));if(paintSplash.pg){g.font=`700 ${Math.min(13,W/32)}px Grandstander,"Trebuchet MS",sans-serif`;g.fillStyle='#ffd02e';g.fillText(paintSplash.pg,W/2,y0+lines.length*lh)}}
-  const bw=Math.min(W*.7,320),bx=(W-bw)/2,by=H-52;g.fillStyle='#2a170bcc';g.beginPath();g.roundRect(bx-4,by-4,bw+8,26,13);g.fill();q=g.createLinearGradient(bx,0,bx+bw,0);q.addColorStop(0,'#ff8a00');q.addColorStop(1,'#ffd02e');g.fillStyle=q;g.beginPath();g.roundRect(bx,by,Math.max(18,bw*p),18,9);g.fill();
+  const bw=Math.min(W*.7,320),bx=(W-bw)/2,by=H-66;g.fillStyle='#2a170bcc';g.beginPath();g.roundRect(bx-4,by-4,bw+8,26,13);g.fill();q=g.createLinearGradient(bx,0,bx+bw,0);q.addColorStop(0,'#ff8a00');q.addColorStop(1,'#ffd02e');g.fillStyle=q;g.beginPath();g.roundRect(bx,by,Math.max(18,bw*p),18,9);g.fill();
   g.font=`800 13px Grandstander,"Trebuchet MS",sans-serif`;g.fillStyle='#2a170b';g.fillText(Math.round(p*100)+'%',W/2,by+10);
   if(paintSplash.tap){const tw=Math.min(W*.8,340),pulse=1+Math.sin(t*4)*.04;g.save();g.translate(W/2,by+9);g.scale(pulse,pulse);g.fillStyle='#ffd02e';g.strokeStyle='#2a170b';g.lineWidth=3;g.beginPath();g.roundRect(-tw/2,-20,tw,40,20);g.fill();g.stroke();g.font=`800 18px Grandstander,"Trebuchet MS",sans-serif`;g.fillStyle='#3b2213';g.fillText(P.lang?tx('tapGo'):'Tap · Tippen',0,1);g.restore()}}
 function splash(done){const A=FACTS.flat(),F=[];while(F.length<3&&A.length)F.push(A.splice(Math.floor(Math.random()*A.length),1)[0]);let fi=0;const setF=()=>{paintSplash.fact=P.lang?F[fi][de()?1:0]:'';paintSplash.pg=P.lang?`‹  ${fi+1} / ${F.length}  ›   ${tx('swipe')}`:''};setF();const el=document.createElement('div');el.id='splash';el.innerHTML='<canvas></canvas>';document.body.appendChild(el);const cv=el.querySelector('canvas'),t0=performance.now();let fin=false,ready=false;
@@ -1541,7 +1577,8 @@ function mpEnded(){const win=w.over>0,T=w.t,mm=Math.floor(T/60),ss=String(Math.f
   if($('a'))on('a',()=>{home();if(MP)mpLobby()});on('d',()=>{mpClose();home()})}
 // ---------- what is new: shown once after an update ----------
 // what is new, per version, newest first. A player sees only the notes of versions newer than the one they last saw; a new player sees none
-const VER='2.8',NOTES=[
+const VER='2.9',NOTES=[
+ ['2.9',['New campaign pages: hero header, colours for each campaign and ant-shaped garden buttons.','Everything fits on the screen, also in full screen.'],['Neue Kampagnenseiten: Kopfzeile mit Held, eigene Farben je Kampagne und Gärten als Ameisen.','Alles passt auf den Bildschirm, auch im Vollbild.']],
  ['2.8',['New first gardens for Tamo and Luma.','Sound menu on the note button at the top.','Reset progress in the settings.'],['Neue erste Gärten für Tamo und Luma.','Ton-Menü über den Noten-Knopf oben.','Fortschritt zurücksetzen in den Einstellungen.']],
  ['2.7',['Soft click sounds and vibration (switch off in the settings).','New story chapters for Tamo and Luma after garden 8 and 16.','Story shows all chapters, sorted by hero.'],['Leise Klickgeräusche und Vibration (in den Einstellungen abschaltbar).','Neue Story-Kapitel für Tamo und Luma nach Garten 8 und 16.','Die Story zeigt alle Kapitel, nach Held sortiert.']],
  ['2.6',['The loading page now shows three ant facts each time you start.'],['Die Ladeseite zeigt jetzt bei jedem Start drei Ameisen-Fakten.']],
