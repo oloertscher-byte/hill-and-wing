@@ -35,7 +35,7 @@ jobs:
           jq --arg u "$URL" --arg n "${{ matrix.name }}" --arg ua "${{ matrix.ua }}" '.appName=$n | .server={url:$u, cleartext:false} | .appendUserAgent=$ua' capacitor.config.json > c.json && mv c.json capacitor.config.json
           sed -i 's#<string name="app_name">Hill and Wing</string>#<string name="app_name">${{ matrix.name }}</string>#; s#<string name="title_activity_main">Hill and Wing</string>#<string name="title_activity_main">${{ matrix.name }}</string>#' android/app/src/main/res/values/strings.xml
           sed -i 's#    buildTypes {#    buildTypes {\n        debug { applicationIdSuffix "${{ matrix.suffix }}" }#' android/app/build.gradle
-          sed -i 's#<color name="ic_launcher_background">[^<]*</color>#<color name="ic_launcher_background">${{ matrix.icon }}</color>#' android/app/src/main/res/values/ic_launcher_background.xml
+          sed -i 's|<color name="ic_launcher_background">[^<]*</color>|<color name="ic_launcher_background">${{ matrix.icon }}</color>|' android/app/src/main/res/values/ic_launcher_background.xml
           cat capacitor.config.json
       - name: Copy web files into the Android project
         run: npx cap sync android
