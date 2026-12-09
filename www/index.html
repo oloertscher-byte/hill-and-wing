@@ -115,17 +115,27 @@ dialog button.pk small{display:block;font-size:13px;margin-top:2px;opacity:.8}
 dialog button.go{background:#ffd02e;font-weight:800;box-shadow:0 3px 0 #c79a00}
 .hide{display:none!important}
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
-  #app{max-width:none;min-height:300px;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32vw);grid-template-rows:auto minmax(0,1fr)}
-  #app>#top{grid-column:1/3}
-  #wrap{grid-column:1;grid-row:2}
-  #soil{grid-column:2;grid-row:2;height:auto;min-height:0;border-top:0;border-left:4px solid #4f7a22}
-  #home h1{font-size:28px}
-  dialog{max-height:94%;width:min(92vw,460px)}
+  /* landscape: the bar stays at the bottom, laid out in one wide row */
+  #app{max-width:none;min-height:300px}
+  #soil{height:104px;padding:7px 12px}
   #top{padding:5px 10px 6px}
   #top button{min-height:40px}
-  #ctx p{-webkit-line-clamp:4}
-  .btns{flex-wrap:wrap}
-  #ctx button{flex:1 1 30%;height:46px;hyphens:manual;overflow-wrap:normal}
+  #play:not(.hide){flex-direction:row;gap:10px}
+  #play .five{width:min(46vw,400px);align-self:center}
+  #ctx{margin-top:0;flex:1 1 0;flex-direction:row;align-items:center;gap:8px;padding:6px 9px}
+  #ctx p{flex:1 1 0;-webkit-line-clamp:3;font-size:13px}
+  #ctx .btns{flex:0 1 auto;display:flex;gap:6px;flex-wrap:nowrap}
+  #ctx button{flex:0 0 auto;width:86px;height:46px;hyphens:manual;overflow-wrap:normal}
+  #home:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto 1fr;column-gap:12px}
+  #home h1{font-size:24px;margin:0;grid-column:1;grid-row:1}
+  #lv{grid-column:1;grid-row:2;margin:2px 0 0;font-size:13px}
+  #home .tapmap{grid-column:2;grid-row:1;margin:0;font-size:13px}
+  #meta{grid-column:2;grid-row:1;margin:0}
+  #home .three{grid-column:2;grid-row:2;margin-top:6px;align-self:end}
+  #meta button,#home .three button{min-height:40px}
+  #story:not(.hide){flex-direction:row;align-items:center;gap:10px}
+  #story #cap{flex:1 1 0;margin:0;font-size:14px;padding:8px 12px;height:100%}
+  dialog{max-height:94%;width:min(92vw,460px)}
   .three button{font-size:14px;padding:2px 4px 0}
 }
 </style>

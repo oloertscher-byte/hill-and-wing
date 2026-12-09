@@ -3,6 +3,7 @@ package me.loertscher.hillandwing;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
+import android.webkit.WebSettings;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.view.WindowCompat;
@@ -23,6 +24,14 @@ public class MainActivity extends BridgeActivity {
                 : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
         hideBars();
+        // always fetch the newest game (the test app loads it live from the web)
+        if (bridge != null && bridge.getWebView() != null) {
+            bridge.getWebView().getSettings().setCacheMode(WebSettings.LOAD_NO_CACHE);
+            if (bridge.getConfig().getServerUrl() != null) {   // test app: drop what the first load may have taken from the cache
+                bridge.getWebView().clearCache(true);
+                bridge.getWebView().reload();
+            }
+        }
 
         // Android back key: the game closes a dialog or opens its menu.
         // Only on the home screen does it answer "exit", and then the app closes.
