@@ -655,7 +655,7 @@ function makeSong(style, sr) {
 </script>
 <script>{
 // TEST: all gardens and story chapters open. Set to false before the Google Play release
-const OPEN_ALL=true;
+const OPEN_ALL=false;
 const $=id=>document.getElementById(id),cv=$('cv'),c=cv.getContext('2d'),KEY='hill-and-wing';
 const COL=['#efe3cf','#d52b1e','#24346e','#ffc91f','#8b3fc9'],DARK=['#8a7a62','#7d0f08','#0e1738','#7a5800','#4a1476'];
 let P={won:0,diff:'Relaxed',music:true,lang:null,seen:false,stars:[],seeds:0,upg:{},sk:{},own:[],deco:[],tut:0,ver:'',camp:0,prog:[null,null,null],seenC:[false,false,false]},w,mode='home',view='hub',paused=false,share=.5,sel=-1,drag=null,ptr=null,bg=null,V={s:1,x:0,y:0,d:1},last=0,ui=0,clock=0;
