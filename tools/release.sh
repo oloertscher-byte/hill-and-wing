@@ -10,6 +10,7 @@ assert s.count(link)==1;a=s.replace(link,sys.argv[1])
 a,n=re.subn(r"const THREE_SRC=\[[^\]]*\]","const THREE_SRC=['three.min.js']",a);assert n==1
 open('/home/user/repo/www/index.html','w').write(a);open('/home/user/repo/docs/index.html','w').write(s)
 PY
+for f in splash.webp; do cp $R/docs/beta/$f $R/docs/$f; cp $R/docs/beta/$f $R/www/$f; done
 cd $R && git add -A && git commit -qm "Freigabe: $1
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
