@@ -1,0 +1,35 @@
+# Builds the Play Store bundle (AAB) from the released game in www/ (not beta).
+# The bundle comes out UNSIGNED; it is signed afterwards with the private upload key, which is never in this repo.
+name: Store build (AAB)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: npm ci
+      - name: Copy the released game into the Android project
+        run: npx cap sync android
+      - name: Android SDK
+        run: |
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null || true
+          "$SDKM" "platforms;android-37" > /dev/null || true
+      - name: Build bundle
+        run: cd android && chmod +x gradlew && ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: Publish unsigned bundle
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/bundle/release/app-release.aab hill-and-wing-unsigned.aab
+          gh release delete store-build -y --cleanup-tag || true
+          gh release create store-build hill-and-wing-unsigned.aab --prerelease --title "Store build (unsigned)" --notes "Unsigned Play Store bundle. Not for installing; it is signed with the private upload key before upload."
